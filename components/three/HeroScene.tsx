@@ -3,6 +3,7 @@
 import { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { BRAND_VIDEO } from "../BrandVideo";
 
 /* Shared pointer/gyro state, written by listeners and read per-frame. */
 const input = { x: 0, y: 0, scroll: 0 };
@@ -78,6 +79,83 @@ function Vinyl({ position, speed = 1 }: { position: [number, number, number]; sp
           <meshStandardMaterial color="#9aa0ad" metalness={0.85} roughness={0.3} />
         </mesh>
       </group>
+    </group>
+  );
+}
+
+/**
+ * The LED wall behind the booth, playing DJ Jimmy Tabz's gold logo animation
+ * on loop — the way a real club stage carries the artist's visuals. The clip
+ * has no audio track, so it autoplays silently everywhere.
+ */
+function VideoWall() {
+  const video = useMemo(() => {
+    const el = document.createElement("video");
+    // Offer WebM first, MP4 second — same order as the DOM player. Some
+    // browsers ship without H.264, and a single mp4 src decodes to black there.
+    for (const [src, type] of [
+      [BRAND_VIDEO.webm, "video/webm"],
+      [BRAND_VIDEO.mp4, "video/mp4"],
+    ]) {
+      const s = document.createElement("source");
+      s.src = src;
+      s.type = type;
+      el.appendChild(s);
+    }
+    el.loop = true;
+    el.muted = true;
+    el.defaultMuted = true;
+    el.playsInline = true;
+    el.setAttribute("playsinline", "");
+    el.setAttribute("muted", "");
+    el.preload = "auto";
+    el.crossOrigin = "anonymous";
+    // Browsers only decode frames for elements attached to the document —
+    // a detached element yields a black texture (and iOS Safari refuses
+    // outright). Keep it in the DOM but visually inert.
+    el.style.cssText =
+      "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1;";
+    document.body.appendChild(el);
+    el.load();
+    el.play().catch(() => {});
+    return el;
+  }, []);
+
+  const texture = useMemo(() => {
+    const t = new THREE.VideoTexture(video);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    return t;
+  }, [video]);
+
+  useEffect(() => {
+    // Some browsers block the first play() until the element is ready.
+    const retry = () => video.play().catch(() => {});
+    video.addEventListener("canplay", retry);
+    return () => {
+      video.removeEventListener("canplay", retry);
+      texture.dispose();
+      video.pause();
+      video.replaceChildren();
+      video.load();
+      video.remove();
+    };
+  }, [texture, video]);
+
+  return (
+    <group position={[0, 1.5, -6.6]}>
+      {/* screen */}
+      <mesh>
+        <planeGeometry args={[20, 11.25]} />
+        <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
+      </mesh>
+      {/* bezel so it reads as a fixture, not a hole in space */}
+      <mesh position={[0, 0, -0.05]}>
+        <planeGeometry args={[20.6, 11.85]} />
+        <meshBasicMaterial color="#15151c" fog={false} />
+      </mesh>
+      {/* soft spill of light from the screen onto the room */}
+      <pointLight position={[0, -1, 1.5]} intensity={26} color="#d8a24a" distance={14} />
     </group>
   );
 }
@@ -215,9 +293,11 @@ function FloatingGear() {
   return (
     <>
       <group ref={g1} position={[-4.4, 0.6, -1.6]}>
+        {/* light enough to read as a cabinet rather than a hole punched in
+            the LED wall behind it */}
         <mesh castShadow>
           <boxGeometry args={[0.9, 1.35, 0.75]} />
-          <meshStandardMaterial color="#121217" metalness={0.5} roughness={0.5} />
+          <meshStandardMaterial color="#3c3c48" metalness={0.75} roughness={0.35} />
         </mesh>
         <mesh position={[0, -0.2, 0.39]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.34, 0.34, 0.05, 32]} />
@@ -298,6 +378,7 @@ function SceneContents() {
       <spotLight position={[-6, 7, 4]} angle={0.5} penumbra={0.8} intensity={90} color="#e11d48" castShadow />
       <spotLight position={[6, 7, 4]} angle={0.5} penumbra={0.8} intensity={90} color="#7c3aed" />
       <pointLight position={[0, 2.5, 3]} intensity={22} color="#22d3ee" />
+      <VideoWall />
       <Booth />
       <Vinyl position={[-1.85, -1.02, 0.15]} speed={1} />
       <Vinyl position={[1.85, -1.02, 0.15]} speed={1.25} />

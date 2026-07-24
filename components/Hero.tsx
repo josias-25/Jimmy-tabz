@@ -3,16 +3,33 @@
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { useCanRun3D } from "@/lib/hooks";
+import BrandVideo from "./BrandVideo";
 
 const HeroScene = dynamic(() => import("./three/HeroScene"), {
   ssr: false,
   loading: () => <HeroFallback />,
 });
 
+/**
+ * Looping brand-logo backdrop for devices that skip the 3D scene — the same
+ * gold signature motion the WebGL hero shows on its LED wall.
+ */
+function VideoBackdrop() {
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden>
+      <BrandVideo loop className="h-full w-full scale-105 object-cover opacity-70" />
+      {/* keep the footage from competing with the headline */}
+      <div className="absolute inset-0 bg-night/45" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(8,8,10,0.92)_95%)]" />
+    </div>
+  );
+}
+
 /** CSS-only stand-in for lower-powered devices and while the 3D scene loads. */
 function HeroFallback() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-night" aria-hidden>
+      <VideoBackdrop />
       <div className="absolute -left-1/4 top-0 h-[70%] w-[70%] rounded-full bg-rose-700/20 blur-[130px]" />
       <div className="absolute -right-1/4 bottom-0 h-[70%] w-[70%] rounded-full bg-violet-700/20 blur-[130px]" />
       {/* CSS vinyl */}
@@ -42,7 +59,13 @@ export default function Hero() {
       {can3D ? <HeroScene /> : <HeroFallback />}
 
       {/* gradient legibility layer */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/30 to-night/60" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/10 to-night/45" aria-hidden />
+      {/* focused scrim directly behind the headline block so the gold wall
+          never costs the copy its contrast */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_52%,rgba(8,8,10,0.72),transparent_75%)]"
+        aria-hidden
+      />
 
       <div className="relative z-10 mx-auto max-w-5xl px-6 pt-24 text-center">
         <motion.p

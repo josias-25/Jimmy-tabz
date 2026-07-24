@@ -1,32 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/lib/hooks";
-
-const BARS = 28;
+import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
 
 /**
- * Opening sequence: dark screen → moving waveform → "DJ JIMMY TABZ"
- * animates in → bass-drop flash → hands off to the hero.
- * Always under 4 seconds, skippable, and silent.
+ * Opening sequence: DJ Jimmy Tabz's branded gold logo animation plays
+ * full-screen, then hands off to the hero. The clip fades to black on its
+ * own, so the transition is seamless. Always skippable and silent — the
+ * source video has no audio track.
  */
 export default function IntroLoader() {
   const [show, setShow] = useState(true);
-  const [dropped, setDropped] = useState(false);
   const reduced = usePrefersReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (reduced) {
       setShow(false);
       return;
     }
-    const dropTimer = setTimeout(() => setDropped(true), 2400);
-    const endTimer = setTimeout(() => setShow(false), 3300);
-    return () => {
-      clearTimeout(dropTimer);
-      clearTimeout(endTimer);
-    };
+    // Safety net: never trap the visitor if the video stalls or fails.
+    const failsafe = setTimeout(() => setShow(false), (BRAND_VIDEO.duration + 1.5) * 1000);
+    return () => clearTimeout(failsafe);
   }, [reduced]);
 
   useEffect(() => {
@@ -36,67 +34,52 @@ export default function IntroLoader() {
     };
   }, [show]);
 
+  // Drive the progress bar from the video's own clock.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onTime = () => setProgress(Math.min(1, v.currentTime / BRAND_VIDEO.duration));
+    v.addEventListener("timeupdate", onTime);
+    return () => v.removeEventListener("timeupdate", onTime);
+  }, [show]);
+
   return (
     <AnimatePresence>
       {show && (
         <motion.div
           key="intro"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black"
-          exit={{ opacity: 0, scale: 1.06 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
+          exit={{ opacity: 0, scale: 1.04 }}
+          transition={{ duration: 0.7, ease: "easeInOut" }}
           role="dialog"
-          aria-label="Intro animation"
+          aria-label="DJ Jimmy Tabz intro animation"
         >
-          {/* waveform */}
-          <div className="flex h-16 items-center gap-[3px]" aria-hidden>
-            {Array.from({ length: BARS }).map((_, i) => (
-              <span
-                key={i}
-                className="wave-bar w-[3px] rounded-full bg-gradient-to-t from-rose-600 via-fuchsia-500 to-violet-500"
-                style={{
-                  height: `${18 + Math.abs(Math.sin(i * 0.9)) * 40}px`,
-                  animationDelay: `${i * 45}ms`,
-                }}
-              />
-            ))}
-          </div>
+          <BrandVideo
+            videoRef={videoRef}
+            onEnded={() => setShow(false)}
+            className="h-full w-full object-cover"
+          />
 
-          <motion.h1
-            className="font-display mt-8 text-4xl tracking-[0.18em] text-white sm:text-6xl"
-            initial={{ opacity: 0, letterSpacing: "0.6em", y: 18 }}
-            animate={{ opacity: 1, letterSpacing: "0.18em", y: 0 }}
-            transition={{ delay: 0.55, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            DJ JIMMY TABZ
-          </motion.h1>
-
-          <motion.p
-            className="mt-3 text-xs uppercase tracking-[0.4em] text-zinc-500"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.3, duration: 0.6 }}
-          >
-            Portland · Boston · New England
-          </motion.p>
-
-          {/* bass-drop flash */}
-          <AnimatePresence>
-            {dropped && (
-              <motion.div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-rose-600/40 via-transparent to-violet-600/30"
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: [0, 1, 0], scale: [0.6, 1.4, 1.8] }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-              />
-            )}
-          </AnimatePresence>
+          {/* edge vignette so the clip blends into the page */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.85)_100%)]"
+            aria-hidden
+          />
 
           <button
             onClick={() => setShow(false)}
-            className="absolute bottom-8 right-8 rounded-full border border-zinc-700 px-5 py-2 text-xs uppercase tracking-widest text-zinc-400 transition hover:border-rose-500 hover:text-white"
+            className="absolute bottom-8 right-8 rounded-full border border-zinc-700 bg-black/50 px-5 py-2 text-xs uppercase tracking-widest text-zinc-300 backdrop-blur transition hover:border-rose-500 hover:text-white"
           >
             Skip Intro
           </button>
+
+          {/* progress line */}
+          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10" aria-hidden>
+            <div
+              className="h-full bg-gradient-to-r from-amber-500 via-rose-500 to-violet-500 transition-[width] duration-200 ease-linear"
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
