@@ -119,6 +119,8 @@ export default function Services() {
   const pos = useRef(START);
   const target = useRef(START);
   const flipK = useRef(0);
+  // Mouse lean on the front sleeve: wanted (-1…1) and eased.
+  const tilt = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const flippedRef = useRef<number | null>(null);
   const [current, setCurrent] = useState(START);
   const [flipped, setFlipped] = useState<number | null>(null);
@@ -167,6 +169,10 @@ export default function Services() {
         const t = target.current;
         pos.current = reduced ? t : pos.current + (t - pos.current) * (1 - Math.exp(-dt * 13));
         if (Math.abs(t - pos.current) < 0.0005) pos.current = t;
+        const tl = tilt.current;
+        const tk = reduced ? 1 : 1 - Math.exp(-dt * 8);
+        tl.x += (tl.tx - tl.x) * tk;
+        tl.y += (tl.ty - tl.y) * tk;
         const flipTarget = flippedRef.current === null ? 0 : 1;
         flipK.current = reduced
           ? flipTarget
@@ -196,7 +202,11 @@ export default function Services() {
             z += Math.sin((Math.min(1, k * 1.4) * Math.PI) / 2) * 0.55;
             zIndex = 999;
           }
-          el.style.transform = `translate3d(${x * W}px,0,${z * W}px) rotateY(${rot}deg)`;
+          // the sleeve nearest the front leans towards the mouse
+          const lean = reduced || isFlip ? 0 : Math.max(0, 1 - a);
+          const rx = -tl.y * 7 * lean;
+          rot += tl.x * 9 * lean;
+          el.style.transform = `translate3d(${x * W}px,0,${z * W}px) rotateY(${rot}deg) rotateX(${rx}deg)`;
           el.style.zIndex = String(zIndex);
           el.style.visibility = a > 4 ? "hidden" : "visible";
           const r = reflections.current[i];
@@ -212,11 +222,44 @@ export default function Services() {
     };
   }, [N, W, reduced]);
 
-  // Pointer: drag to browse, click the front sleeve to flip, click a side one to bring it forward.
+  // Mouse: the records follow the pointer across the row (no click needed);
+  // click flips the one in front. Touch/pen: drag to browse, tap to flip or
+  // to bring a side sleeve forward.
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let down: { x: number; p0: number; t: number; idx: number | null; dragging: boolean; v: number; lastX: number } | null = null;
+
+    let snapTimer: ReturnType<typeof setTimeout> | undefined;
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    const hover = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + W * 0.56;
+      tilt.current.tx = clamp((e.clientX - cx) / (W * 1.2), -1, 1) * (flippedRef.current === null ? 1 : 0);
+      tilt.current.ty = clamp((e.clientY - cy) / (W * 0.8), -1, 1) * (flippedRef.current === null ? 1 : 0);
+      if (flippedRef.current !== null) return; // reading the back: hold still
+      // Across the middle of the stage, left → right picks first → last.
+      const band = Math.min(r.width * 0.7, W * (2 * GAP + 2 * (N - 1) * STEP) + W);
+      const u = clamp((e.clientX - (cx - band / 2)) / band, 0, 1);
+      target.current = u * (N - 1);
+      setCurrent(Math.round(target.current));
+      // settle on the nearest sleeve once the mouse rests
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => {
+        if (flippedRef.current === null) target.current = Math.round(target.current);
+      }, 160);
+    };
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      tilt.current.tx = tilt.current.ty = 0;
+      clearTimeout(snapTimer);
+      target.current = Math.round(target.current);
+      if (flippedRef.current !== null) {
+        flippedRef.current = null;
+        setFlipped(null);
+      }
+    };
 
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element).closest("a,button")) return;
@@ -233,9 +276,10 @@ export default function Services() {
       el.setPointerCapture(e.pointerId);
     };
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return hover(e);
       if (!down) return;
       const dx = e.clientX - down.x;
-      if (!down.dragging && Math.abs(dx) > 4) {
+      if (!down.dragging && Math.abs(dx) > 4 && e.pointerType !== "mouse") {
         down.dragging = true;
         flippedRef.current = null;
         setFlipped(null);
@@ -250,8 +294,18 @@ export default function Services() {
         target.current = pos.current;
       }
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
       if (!down) return;
+      if (e.pointerType === "mouse") {
+        // the record in front is the one the mouse picked: click opens it
+        if (!down.dragging) {
+          clearTimeout(snapTimer);
+          target.current = Math.round(target.current);
+          toggleFlip();
+        }
+        down = null;
+        return;
+      }
       if (down.dragging) {
         go(Math.round(pos.current + down.v * 0.18));
       } else if (down.idx !== null) {
@@ -276,13 +330,16 @@ export default function Services() {
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
+    el.addEventListener("pointerleave", onLeave);
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("wheel", onWheel);
+      clearTimeout(snapTimer);
     };
   }, [N, W, go, toggleFlip]);
 
@@ -317,7 +374,7 @@ export default function Services() {
         <SectionHeading
           kicker="Services"
           title="Built for every kind of night"
-          intro="Six ways to book DJ Jimmy Tabz. Browse the records, then flip the one in front to see what's included."
+          intro="Six ways to book DJ Jimmy Tabz. Move across the records to browse, then open the one in front to see what's included."
         />
 
         <Reveal>
@@ -328,7 +385,7 @@ export default function Services() {
             role="region"
             aria-roledescription="carousel"
             aria-label="Services. Use left and right arrows to browse, Enter to flip the front record."
-            className="relative mx-auto cursor-grab select-none rounded-3xl outline-none [touch-action:pan-y] focus-visible:shadow-[0_0_0_1px_rgba(255,180,140,0.45)] active:cursor-grabbing"
+            className="relative mx-auto cursor-pointer select-none rounded-3xl outline-none [touch-action:pan-y] focus-visible:shadow-[0_0_0_1px_rgba(255,180,140,0.45)]"
             style={
               {
                 "--w": `${W}px`,
@@ -476,7 +533,10 @@ export default function Services() {
             Check availability <span className="nudge" aria-hidden>→</span>
           </Link>
         </div>
-        <p className="mt-4 text-center text-xs text-white/35">Drag or use ← → to browse · click the front record to flip it</p>
+        <p className="mt-4 text-center text-xs text-white/35">
+          <span className="[@media(hover:hover)]:hidden">Swipe to browse · tap the front record to open it</span>
+          <span className="hidden [@media(hover:hover)]:inline">Move your mouse across the records to browse · click to open the one in front · or use ← →</span>
+        </p>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/lib/hooks";
-import { markIntroDone } from "@/lib/motion";
+import { EASE, markIntroDone } from "@/lib/motion";
 import { sound, useSound } from "@/lib/sound";
 import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
 
@@ -15,6 +15,9 @@ import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
  * sting (lib/sound.ts) plays with it where the browser allows sound;
  * otherwise a "Tap for sound" chip offers it.
  */
+/** Close to the clip's own 848 px; shrinks to fit narrow or short screens. */
+const PLAYER_WIDTH = "min(100%, 880px, calc((100svh - 150px) * 1.7667))";
+
 // Once per browser session: coming back to the homepage doesn't replay it.
 // (Module-level so React's development double-run of effects reads it once.)
 let seenThisSession: boolean | null = null;
@@ -90,64 +93,78 @@ export default function IntroLoader() {
       {show && (
         <motion.div
           key="intro"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black px-3"
           exit={{ opacity: 0, scale: 1.04 }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
           role="dialog"
           aria-label="DJ Jimmy Tabz intro animation"
         >
-          <BrandVideo
-            videoRef={videoRef}
-            onEnded={() => setShow(false)}
-            className="h-full w-full object-cover"
-          />
-
-          {/* edge vignette so the clip blends into the page */}
+          {/* warm light behind the player */}
           <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.85)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_40%_at_50%_48%,rgba(214,150,60,0.16),transparent_72%)]"
             aria-hidden
           />
 
-          <AnimatePresence>
-            {blocked && !playing && (
-              <motion.button
-                type="button"
-                data-sound-control
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ delay: 0.4 }}
-                onClick={() => sound.enableDuringIntro()}
-                className="absolute bottom-8 left-8 flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2 text-xs uppercase tracking-widest text-white backdrop-blur transition hover:border-[#ff8f62]"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                  <path d="M11 5 6 9H2v6h4l5 4V5z" />
-                  <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
-                </svg>
-                Tap for sound
-              </motion.button>
-            )}
-          </AnimatePresence>
-
-          <button
-            type="button"
-            data-sound-control
-            onClick={() => {
-              skipped.current = true;
-              sound.skipIntro();
-              setShow(false);
-            }}
-            className="absolute bottom-8 right-8 rounded-full border border-zinc-700 bg-black/50 px-5 py-2 text-xs uppercase tracking-widest text-zinc-300 backdrop-blur transition hover:border-rose-500 hover:text-white"
+          {/* The clip is 848×480, so it plays close to its own size — never
+              stretched to fill a large screen, where it would turn soft. */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            style={{ width: PLAYER_WIDTH }}
+            className="relative aspect-[848/480] overflow-hidden rounded-[14px] border border-[rgba(255,205,130,0.16)] bg-black shadow-[0_40px_120px_-40px_rgba(214,150,60,0.55)]"
           >
-            Skip Intro
-          </button>
-
-          {/* progress line */}
-          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10" aria-hidden>
-            <div
-              className="h-full bg-gradient-to-r from-amber-500 via-rose-500 to-violet-500 transition-[width] duration-200 ease-linear"
-              style={{ width: `${progress * 100}%` }}
+            <BrandVideo
+              videoRef={videoRef}
+              onEnded={() => setShow(false)}
+              className="absolute inset-0 h-full w-full object-cover"
             />
+            {/* progress along the player's bottom edge */}
+            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10" aria-hidden>
+              <div
+                className="h-full bg-gradient-to-r from-[#b8862f] via-[#f2c46b] to-[#ff8f62] transition-[width] duration-200 ease-linear"
+                style={{ width: `${progress * 100}%` }}
+              />
+            </div>
+          </motion.div>
+
+          <div style={{ width: PLAYER_WIDTH }} className="relative mt-5 flex min-h-[38px] items-center justify-between gap-3">
+            <AnimatePresence>
+              {blocked && !playing ? (
+                <motion.button
+                  key="sound"
+                  type="button"
+                  data-sound-control
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ delay: 0.4 }}
+                  onClick={() => sound.enableDuringIntro()}
+                  className="flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-5 py-2 text-xs uppercase tracking-widest text-white transition hover:border-[#f2c46b]"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                  </svg>
+                  Tap for sound
+                </motion.button>
+              ) : (
+                <span key="spacer" />
+              )}
+            </AnimatePresence>
+
+            <button
+              type="button"
+              data-sound-control
+              onClick={() => {
+                skipped.current = true;
+                sound.skipIntro();
+                setShow(false);
+              }}
+              className="rounded-full border border-zinc-700 px-5 py-2 text-xs uppercase tracking-widest text-zinc-300 transition hover:border-[#f2c46b] hover:text-white"
+            >
+              Skip Intro
+            </button>
           </div>
         </motion.div>
       )}
