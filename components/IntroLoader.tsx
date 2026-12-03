@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/lib/hooks";
+import { markIntroDone } from "@/lib/motion";
 import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
 
 /**
@@ -29,6 +30,8 @@ export default function IntroLoader() {
 
   useEffect(() => {
     document.documentElement.style.overflow = show ? "hidden" : "";
+    // Start the hero's entrance while the overlay fades, so they cross over.
+    if (!show) markIntroDone();
     return () => {
       document.documentElement.style.overflow = "";
     };

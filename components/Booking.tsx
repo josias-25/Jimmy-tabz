@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import SectionHeading from "./SectionHeading";
+import { EASE } from "@/lib/motion";
 import { EVENT_TYPES, GENRES } from "@/lib/site";
 
 type Status = "idle" | "sending" | "success" | "error";
 
 const inputCls =
-  "w-full rounded-lg border border-zinc-700 bg-night/70 px-4 py-3 text-sm text-white placeholder-zinc-500 transition focus:border-rose-500 focus:outline-none";
+  "w-full rounded-lg border border-zinc-700 bg-night/70 px-4 py-3 text-sm text-white placeholder-zinc-500 transition-[border-color,box-shadow,background-color] duration-300 hover:border-zinc-500 focus:border-rose-500 focus:bg-night focus:shadow-[0_0_0_4px_rgba(225,29,72,0.15)] focus:outline-none";
 
 function Field({
   label,
@@ -34,6 +35,13 @@ function Field({
 export default function Booking() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const successHeading = useRef<HTMLHeadingElement>(null);
+
+  // After sending, move focus to the confirmation so it is announced and
+  // keyboard users are not left on a button that no longer exists.
+  useEffect(() => {
+    if (status === "success") successHeading.current?.focus({ preventScroll: true });
+  }, [status]);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,7 +66,7 @@ export default function Booking() {
   };
 
   return (
-    <section id="booking" className="relative overflow-hidden bg-charcoal/50 py-24 sm:py-32">
+    <section id="booking" className="section-tint relative overflow-hidden py-24 sm:py-32">
       <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-rose-800/10 blur-[130px]" aria-hidden />
       <div className="pointer-events-none absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-violet-800/10 blur-[130px]" aria-hidden />
 
@@ -73,18 +81,30 @@ export default function Booking() {
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, ease: EASE }}
             className="rounded-2xl border border-emerald-700/50 bg-emerald-950/30 p-10 text-center"
             role="status"
           >
-            <span className="text-5xl" aria-hidden>🎉</span>
-            <h3 className="font-display mt-5 text-3xl tracking-wide text-white">Request Received!</h3>
+            <svg viewBox="0 0 52 52" className="mx-auto h-16 w-16" aria-hidden>
+              <motion.circle
+                cx="26" cy="26" r="24" fill="none" stroke="#34d399" strokeWidth="2"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7, ease: EASE }}
+              />
+              <motion.path
+                d="M15 27l7 7 15-16" fill="none" stroke="#34d399" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: EASE, delay: 0.55 }}
+              />
+            </svg>
+            <h3 ref={successHeading} tabIndex={-1} className="font-display mt-5 text-3xl tracking-wide text-white outline-none">
+              Request Received!
+            </h3>
             <p className="mx-auto mt-4 max-w-md text-zinc-300">
               Thank you for reaching out. DJ Jimmy Tabz will review your event details and get back to you shortly to
               confirm availability and discuss how to make your event unforgettable.
             </p>
             <button
               onClick={() => setStatus("idle")}
-              className="mt-8 rounded-full border border-zinc-600 px-7 py-3 text-xs font-semibold uppercase tracking-widest text-zinc-300 transition hover:border-white hover:text-white"
+              className="btn btn-ghost btn-md mt-8"
             >
               Submit Another Request
             </button>
@@ -167,7 +187,7 @@ export default function Booking() {
                 {GENRES.map((g) => (
                   <label
                     key={g.name}
-                    className="cursor-pointer rounded-full border border-zinc-700 px-4 py-2 text-xs text-zinc-300 transition has-[:checked]:border-rose-500 has-[:checked]:bg-rose-600/20 has-[:checked]:text-white hover:border-zinc-500"
+                    className="cursor-pointer select-none rounded-full border border-zinc-700 px-4 py-2 text-xs text-zinc-300 transition-[border-color,background-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-zinc-500 active:scale-95 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-600/20 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cyan-400"
                   >
                     <input type="checkbox" name="genres" value={g.name} className="sr-only" />
                     {g.name}
@@ -206,9 +226,18 @@ export default function Booking() {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="mt-8 w-full rounded-full bg-rose-600 py-4 text-sm font-semibold uppercase tracking-[0.25em] text-white shadow-glow transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-primary btn-lg mt-8 w-full"
             >
-              {status === "sending" ? "Sending…" : "Request DJ Availability"}
+              {status === "sending" ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+                  Sending…
+                </>
+              ) : (
+                <>
+                  Request DJ Availability <span className="nudge" aria-hidden>→</span>
+                </>
+              )}
             </button>
             <p className="mt-4 text-center text-[11px] text-zinc-600">
               Your information is used only to respond to your booking request and is never shared or sold.

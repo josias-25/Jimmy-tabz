@@ -1,6 +1,7 @@
 import IntroLoader from "@/components/IntroLoader";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import GenreTicker from "@/components/GenreTicker";
 import About from "@/components/About";
 import Venues from "@/components/Venues";
 import Services from "@/components/Services";
@@ -21,6 +22,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <GenreTicker />
         <About />
         <Venues />
         <Services />

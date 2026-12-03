@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { EASE } from "@/lib/motion";
+import { SITE } from "@/lib/site";
 
 /**
- * Floating booking button (desktop) + sticky bottom booking bar (mobile).
- * Appears after the visitor scrolls past the hero, hides near the form itself.
+ * Floating booking button (desktop) + sticky booking bar with a call button
+ * (mobile). Appears after the hero, steps aside while the form is on screen.
  */
 export default function FloatingCTA() {
   const [visible, setVisible] = useState(false);
@@ -30,37 +32,44 @@ export default function FloatingCTA() {
     <AnimatePresence>
       {visible && (
         <>
-          {/* desktop floating button */}
-          <motion.a
-            key="desktop-cta"
-            href="#booking"
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-8 right-8 z-40 hidden items-center gap-3 rounded-full bg-rose-600 px-7 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-glow transition hover:scale-105 hover:bg-rose-500 md:flex"
-          >
-            <span className="flex h-4 items-end gap-[2px]" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="eq-bar w-[3px] rounded-sm bg-white" style={{ height: "100%", animationDelay: `${i * 140}ms` }} />
-              ))}
-            </span>
-            Book DJ Jimmy Tabz
-          </motion.a>
-
-          {/* mobile sticky bar */}
           <motion.div
-            key="mobile-cta"
-            initial={{ y: 80 }}
-            animate={{ y: 0 }}
-            exit={{ y: 80 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-night/95 p-3 backdrop-blur-md md:hidden"
+            key="desktop-cta"
+            initial={{ opacity: 0, y: 24, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.9 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="fixed bottom-8 right-8 z-40 hidden md:block"
           >
-            <a
-              href="#booking"
-              className="block rounded-full bg-rose-600 py-3.5 text-center text-sm font-semibold uppercase tracking-widest text-white shadow-glow"
-            >
+            <a href="#booking" className="btn btn-primary btn-lg btn-attn">
+              <span className="flex h-4 items-end gap-[2px]" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="eq-bar w-[3px] rounded-sm bg-white" style={{ height: "100%", animationDelay: `${i * 140}ms` }} />
+                ))}
+              </span>
               Book DJ Jimmy Tabz
             </a>
+          </motion.div>
+
+          <motion.div
+            key="mobile-cta"
+            initial={{ y: 90 }}
+            animate={{ y: 0 }}
+            exit={{ y: 90 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night/90 px-3 pt-3 backdrop-blur-xl md:hidden"
+            style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+          >
+            <div className="flex gap-2">
+              <a href="#booking" className="btn btn-primary btn-md flex-1">
+                Book DJ Jimmy
+              </a>
+              <a href={`tel:${SITE.phone}`} className="btn btn-ghost btn-md" aria-label={`Call ${SITE.phoneDisplay}`}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+                </svg>
+                Call
+              </a>
+            </div>
           </motion.div>
         </>
       )}

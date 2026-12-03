@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import SectionHeading from "./SectionHeading";
+import { Reveal } from "./motion/Reveal";
 import { GENRES } from "@/lib/site";
 
 const BAR_COUNT = 36;
@@ -23,8 +24,8 @@ export default function Genres() {
           intro="Select a genre to see how the lighting shifts — the same way DJ Jimmy Tabz shifts the energy of a room in real time."
         />
 
-        {/* genre selector */}
-        <div className="flex flex-wrap justify-center gap-3" role="tablist" aria-label="Music genres">
+        {/* genre selector: the lit pill slides to the chosen genre */}
+        <Reveal className="flex flex-wrap justify-center gap-2.5 sm:gap-3" role="tablist" aria-label="Music genres">
           {GENRES.map((g) => {
             const selected = g.name === active.name;
             return (
@@ -32,26 +33,34 @@ export default function Genres() {
                 key={g.name}
                 role="tab"
                 aria-selected={selected}
+                aria-controls="genre-panel"
                 onClick={() => setActive(g)}
-                className={`rounded-full border px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
+                className={`relative isolate rounded-full border px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] transition-[color,border-color,transform] duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 ${
                   selected
-                    ? "scale-105 border-transparent text-white"
-                    : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"
+                    ? "border-transparent text-white"
+                    : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
                 }`}
-                style={
-                  selected
-                    ? { background: g.color, boxShadow: `0 0 30px -6px ${g.glow}` }
-                    : undefined
-                }
               >
+                {selected && (
+                  <motion.span
+                    layoutId="genre-active"
+                    className="absolute inset-0 -z-10 rounded-full"
+                    style={{ background: g.color, boxShadow: `0 0 30px -6px ${g.glow}` }}
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    aria-hidden
+                  />
+                )}
                 {g.name}
               </button>
             );
           })}
-        </div>
+        </Reveal>
 
         {/* visualizer */}
         <motion.div
+          id="genre-panel"
+          role="tabpanel"
+          aria-label={active.name}
           key={active.name}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

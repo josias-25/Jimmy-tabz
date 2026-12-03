@@ -1,14 +1,28 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
-import { useCanRun3D } from "@/lib/hooks";
+import { motion, useScroll, useTransform, type Variants } from "framer-motion";
+import { useCanRun3D, usePrefersReducedMotion } from "@/lib/hooks";
+import { DURATION, EASE, stagger, useIntroDone } from "@/lib/motion";
+import { SITE } from "@/lib/site";
+import { SplitWords } from "./motion/Reveal";
 import BrandVideo from "./BrandVideo";
 
 const HeroScene = dynamic(() => import("./three/HeroScene"), {
   ssr: false,
   loading: () => <HeroFallback />,
 });
+
+const OCCASIONS = [
+  "weddings",
+  "nightclubs",
+  "graduations",
+  "birthdays",
+  "concerts",
+  "corporate events",
+  "cultural events",
+];
 
 /**
  * Looping brand-logo backdrop for devices that skip the 3D scene — the same
@@ -32,11 +46,6 @@ function HeroFallback() {
       <VideoBackdrop />
       <div className="absolute -left-1/4 top-0 h-[70%] w-[70%] rounded-full bg-rose-700/20 blur-[130px]" />
       <div className="absolute -right-1/4 bottom-0 h-[70%] w-[70%] rounded-full bg-violet-700/20 blur-[130px]" />
-      {/* CSS vinyl */}
-      <div className="spin-slow absolute left-1/2 top-1/2 h-[42vmin] w-[42vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-zinc-800 bg-[repeating-radial-gradient(circle,#0d0d11_0px,#0d0d11_6px,#16161c_7px)] opacity-60">
-        <div className="absolute left-1/2 top-1/2 h-[30%] w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-700/80" />
-        <div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-300" />
-      </div>
       {/* CSS equalizer */}
       <div className="absolute inset-x-0 bottom-0 flex h-40 items-end justify-center gap-1 opacity-40">
         {Array.from({ length: 48 }).map((_, i) => (
@@ -51,105 +60,189 @@ function HeroFallback() {
   );
 }
 
-export default function Hero() {
-  const can3D = useCanRun3D();
+/**
+ * Types each occasion, holds it, deletes it, then types the next. The slot
+ * is as wide as the longest word, so the centred line never shifts.
+ */
+function Typewriter({ play }: { play: boolean }) {
+  const reduced = usePrefersReducedMotion();
+  const [text, setText] = useState(OCCASIONS[0]);
+
+  useEffect(() => {
+    if (!play || reduced) return;
+    let word = 0;
+    let len = OCCASIONS[0].length;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      const current = OCCASIONS[word];
+      if (!deleting && len === current.length) {
+        deleting = true;
+        timer = setTimeout(tick, 2200);
+        return;
+      }
+      if (deleting && len === 0) {
+        deleting = false;
+        word = (word + 1) % OCCASIONS.length;
+        timer = setTimeout(tick, 250);
+        return;
+      }
+      len += deleting ? -1 : 1;
+      setText(OCCASIONS[word].slice(0, len));
+      timer = setTimeout(tick, deleting ? 40 : 85);
+    };
+    timer = setTimeout(tick, 1600);
+    return () => clearTimeout(timer);
+  }, [play, reduced]);
+
+  const longest = OCCASIONS.reduce((a, b) => (b.length > a.length ? b : a));
 
   return (
-    <section id="home" className="vignette relative flex min-h-[100svh] items-center justify-center overflow-hidden">
+    <>
+      <span className="sr-only">Music for weddings, nightclubs, graduations, birthdays, concerts and private events.</span>
+      <span aria-hidden className="inline-flex items-baseline justify-center whitespace-nowrap">
+        <span className="text-zinc-400">Music for&nbsp;</span>
+        <span className="inline-grid text-left">
+          <span className="invisible col-start-1 row-start-1">{longest}</span>
+          <span className="col-start-1 row-start-1 bg-gradient-to-r from-amber-200 via-amber-300 to-rose-400 bg-clip-text text-transparent">
+            {reduced ? "every occasion" : text}
+            {!reduced && (
+              <span className="caret ml-0.5 inline-block h-[0.9em] w-[2px] translate-y-[0.12em] bg-amber-300" />
+            )}
+          </span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+const rise: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE } },
+};
+
+export default function Hero() {
+  const can3D = useCanRun3D();
+  const play = useIntroDone();
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+
+  // As the visitor scrolls on, the hero copy drifts up and fades so the
+  // next section takes over instead of the hero simply being cut off.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -140]);
+  const copyScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 0.94]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+
+  return (
+    <section
+      id="home"
+      ref={ref}
+      className="vignette relative flex min-h-[100svh] items-center justify-center overflow-hidden"
+    >
       {can3D ? <HeroScene /> : <HeroFallback />}
 
-      {/* gradient legibility layer */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night via-night/10 to-night/45" aria-hidden />
-      {/* focused scrim directly behind the headline block so the gold wall
-          never costs the copy its contrast */}
+      {/* legibility: darker at the top (nav) and a deep floor fade that
+          dissolves the stage horizon behind the copy */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/60 via-transparent to-transparent" aria-hidden />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_52%,rgba(8,8,10,0.72),transparent_75%)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-night from-15% via-night/80 via-45% to-transparent"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_50%_50%,rgba(8,8,10,0.6),transparent_75%)]"
         aria-hidden
       />
 
-      <div className="relative z-10 mx-auto max-w-5xl px-6 pt-24 text-center">
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="mb-4 text-xs uppercase tracking-[0.45em] text-zinc-400"
-        >
-          Portland, Maine · Boston, Massachusetts · New England
-        </motion.p>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: 0.35, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-glow text-[13vw] leading-[0.95] tracking-wide text-white sm:text-8xl lg:text-9xl"
-        >
-          DJ JIMMY <span className="text-rose-500">TABZ</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.8 }}
-          className="mx-auto mt-6 max-w-xl text-lg font-light text-zinc-200 sm:text-xl"
-        >
-          Turning every celebration into an unforgettable experience.
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.8 }}
-          className="mx-auto mt-3 max-w-2xl text-sm text-zinc-400"
-        >
-          Professional DJ serving Portland, Maine, Boston, Massachusetts, and surrounding New England communities.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.8 }}
-          className="mt-9 flex flex-wrap items-center justify-center gap-4"
-        >
-          <a
-            href="#booking"
-            className="rounded-full bg-rose-600 px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-white shadow-glow transition hover:scale-[1.03] hover:bg-rose-500"
-          >
-            Book DJ Jimmy
-          </a>
-          <a
-            href="#experience"
-            className="rounded-full border border-zinc-600 px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-zinc-200 backdrop-blur transition hover:border-violet-500 hover:text-white hover:shadow-glow-purple"
-          >
-            Watch the Experience
-          </a>
-          <a
-            href="#performances"
-            className="rounded-full border border-transparent px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-zinc-400 transition hover:text-white"
-          >
-            View Upcoming Events
-          </a>
-        </motion.div>
-      </div>
-
-      {/* scroll indicator */}
-      <motion.a
-        href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 1 }}
-        className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-zinc-400 transition hover:text-white"
+      <motion.div
+        style={{ y: copyY, scale: copyScale, opacity: copyOpacity }}
+        className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-16 pt-28 text-center sm:px-6"
       >
-        <span className="text-[10px] uppercase tracking-[0.4em]">Enter the Experience</span>
-        <motion.span
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-          aria-hidden
+        <motion.div initial="hidden" animate={play ? "show" : "hidden"} variants={stagger(0.12, 0.05)}>
+          <motion.p variants={rise} className="mb-5 text-[11px] uppercase tracking-[0.42em] text-zinc-300/80 sm:text-xs">
+            <span className="sm:hidden">Portland · Boston · New England</span>
+            <span className="hidden sm:inline">Portland, Maine · Boston, Massachusetts · New England</span>
+          </motion.p>
+
+          <h1 className="font-display text-[17vw] leading-[0.92] tracking-wide text-white sm:text-8xl lg:text-[9.5rem]">
+            <SplitWords text="DJ JIMMY" play={play} delay={0.15} className="text-glow" />{" "}
+            <span className="inline-block [filter:drop-shadow(0_0_28px_rgba(225,29,72,0.45))]">
+              <SplitWords
+                text="TABZ"
+                play={play}
+                delay={0.3}
+                wordClassName="bg-gradient-to-br from-rose-400 via-rose-500 to-amber-400 bg-clip-text text-transparent"
+              />
+            </span>
+          </h1>
+
+          <motion.p variants={rise} className="mt-5 font-body text-lg font-light sm:text-2xl">
+            <Typewriter play={play} />
+          </motion.p>
+
+          <motion.p variants={rise} className="mx-auto mt-4 max-w-xl text-base text-zinc-200 sm:text-lg">
+            Turning every celebration into an unforgettable experience.
+          </motion.p>
+          <motion.p variants={rise} className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
+            Professional DJ serving Portland, Maine, Boston, Massachusetts, and surrounding New England communities.
+          </motion.p>
+
+          <motion.div
+            variants={rise}
+            className="mx-auto mt-9 flex max-w-sm flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-4"
+          >
+            <a href="#booking" className="btn btn-primary btn-lg btn-attn">
+              Book DJ Jimmy <span className="nudge" aria-hidden>→</span>
+            </a>
+            <a href="#experience" className="btn btn-ghost btn-lg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Watch the Experience
+            </a>
+          </motion.div>
+
+          <motion.div
+            variants={rise}
+            className="mt-6 flex flex-col items-center gap-2 text-sm text-zinc-400 sm:flex-row sm:justify-center sm:gap-6"
+          >
+            <a href="#performances" className="link-draw uppercase tracking-[0.2em] text-xs text-zinc-300 hover:text-white">
+              View Upcoming Events
+            </a>
+            <span className="hidden h-3 w-px bg-zinc-700 sm:block" aria-hidden />
+            <span>
+              Prefer to talk?{" "}
+              <a href={`tel:${SITE.phone}`} className="link-draw font-medium text-zinc-200 hover:text-white">
+                Call {SITE.phoneDisplay}
+              </a>
+            </span>
+          </motion.div>
+        </motion.div>
+      </motion.div>
+
+      {/* scroll indicator: appears after the entrance, fades as you scroll */}
+      <motion.div
+        style={{ opacity: copyOpacity }}
+        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 sm:block"
+      >
+        <motion.a
+          href="#about"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: play ? 1 : 0 }}
+          transition={{ delay: 1.4, duration: 0.8 }}
+          className="flex flex-col items-center gap-2 text-zinc-400 transition-colors hover:text-white"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </motion.span>
-      </motion.a>
+          <span className="text-[10px] uppercase tracking-[0.4em]">Enter the Experience</span>
+          <span className="relative flex h-9 w-5 justify-center rounded-full border border-zinc-500/70" aria-hidden>
+            <motion.span
+              className="mt-1.5 h-2 w-[3px] rounded-full bg-rose-500"
+              animate={reduced ? undefined : { y: [0, 10, 0], opacity: [1, 0.2, 1] }}
+              transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+            />
+          </span>
+        </motion.a>
+      </motion.div>
     </section>
   );
 }

@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 import SectionHeading from "./SectionHeading";
+import { Reveal } from "./motion/Reveal";
+import { EASE, VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { SERVICE_AREAS } from "@/lib/site";
 
 /**
@@ -62,13 +64,17 @@ export default function Coverage() {
               })}
 
               {/* route line Portland → Boston */}
-              <path
+              <motion.path
                 d="M262 178 Q 240 260 232 352"
                 fill="none"
                 stroke="#e11d48"
                 strokeWidth="1.5"
-                strokeDasharray="5 7"
-                opacity="0.6"
+                strokeLinecap="round"
+                opacity="0.75"
+                initial={{ pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={VIEWPORT}
+                transition={{ duration: 1.6, ease: EASE, delay: 0.4 }}
               />
 
               {/* Portland marker */}
@@ -91,37 +97,34 @@ export default function Coverage() {
             </svg>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-          >
-            <ul className="space-y-3">
+          <Reveal>
+            <motion.ul
+              className="space-y-3"
+              initial="hidden"
+              whileInView="show"
+              viewport={VIEWPORT}
+              variants={stagger(0.07)}
+            >
               {SERVICE_AREAS.map((area, i) => (
-                <li
-                  key={area}
-                  className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-panel/70 px-5 py-4"
-                >
-                  <span
-                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${i < 3 ? "bg-rose-500" : i < 5 ? "bg-violet-500" : "bg-cyan-400"}`}
-                    aria-hidden
-                  />
-                  <span className="text-sm text-zinc-200">{area}</span>
-                </li>
+                <motion.li key={area} variants={fadeUp}>
+                  <div className="card-hover flex items-center gap-4 rounded-xl border border-zinc-800 bg-panel/70 px-5 py-4">
+                    <span
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${i < 3 ? "bg-rose-500" : i < 5 ? "bg-violet-500" : "bg-cyan-400"}`}
+                      aria-hidden
+                    />
+                    <span className="text-sm text-zinc-200">{area}</span>
+                  </div>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
             <p className="mt-6 text-sm text-zinc-500">
               Traveling for a destination wedding or an event outside these areas? Send the details — most New England
               requests can be accommodated.
             </p>
-            <a
-              href="#booking"
-              className="mt-6 inline-block rounded-full border border-rose-600/60 px-7 py-3 text-xs font-semibold uppercase tracking-widest text-rose-400 transition hover:bg-rose-600 hover:text-white"
-            >
-              Check Availability
+            <a href="#booking" className="btn btn-primary btn-md mt-6">
+              Check Availability <span className="nudge" aria-hidden>→</span>
             </a>
-          </motion.div>
+          </Reveal>
         </div>
       </div>
     </section>

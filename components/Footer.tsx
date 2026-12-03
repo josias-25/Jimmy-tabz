@@ -4,7 +4,7 @@ import { SITE, SERVICE_AREAS } from "@/lib/site";
 export default function Footer() {
   return (
     <footer id="contact" className="border-t border-zinc-800/70 bg-black">
-      <div className="mx-auto max-w-7xl px-6 py-16">
+      <div className="mx-auto max-w-7xl px-6 pb-28 pt-16 md:pb-16">
         <div className="grid gap-12 md:grid-cols-4">
           {/* brand */}
           <div className="md:col-span-2">
@@ -36,18 +36,18 @@ export default function Footer() {
             <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">Booking & Contact</h3>
             <ul className="mt-4 space-y-3 text-sm text-zinc-400">
               <li>
-                <a href={`tel:${SITE.phone}`} className="transition hover:text-white">
+                <a href={`tel:${SITE.phone}`} className="link-draw transition-colors hover:text-white">
                   📞 {SITE.phoneDisplay}
                 </a>
               </li>
               <li>
-                <a href="#booking" className="transition hover:text-white">
+                <a href="#booking" className="link-draw transition-colors hover:text-white">
                   📅 Request availability online
                 </a>
               </li>
               <li className="pt-2 text-zinc-500">
                 As performed at{" "}
-                <a href={SITE.auraUrl} target="_blank" rel="noopener noreferrer" className="text-zinc-400 underline-offset-4 transition hover:text-rose-400 hover:underline">
+                <a href={SITE.auraUrl} target="_blank" rel="noopener noreferrer" className="link-draw text-zinc-400 transition-colors hover:text-rose-400">
                   AURA Maine
                 </a>{" "}
                 and New Bujabelle, Portland.
@@ -71,10 +71,10 @@ export default function Footer() {
             © {new Date().getFullYear()} DJ Jimmy Tabz (Jimmy Tabura). All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy" className="transition hover:text-zinc-300">
+            <Link href="/privacy" className="link-draw transition-colors hover:text-zinc-300">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition hover:text-zinc-300">
+            <Link href="/terms" className="link-draw transition-colors hover:text-zinc-300">
               Terms
             </Link>
           </div>

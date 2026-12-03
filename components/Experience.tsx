@@ -87,11 +87,8 @@ export default function Experience() {
             Your Crowd. <br className="sm:hidden" />
             <span className="text-rose-500">Your Moment.</span>
           </h2>
-          <a
-            href="#booking"
-            className="mt-10 inline-block rounded-full bg-rose-600 px-9 py-4 text-sm font-semibold uppercase tracking-widest text-white shadow-glow transition hover:scale-105 hover:bg-rose-500"
-          >
-            Let&apos;s Create Your Night
+          <a href="#booking" className="btn btn-primary btn-lg btn-attn mt-10">
+            Let&apos;s Create Your Night <span className="nudge" aria-hidden>→</span>
           </a>
         </motion.div>
 

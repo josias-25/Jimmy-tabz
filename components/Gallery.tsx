@@ -1,12 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import SectionHeading from "./SectionHeading";
+import { Reveal, RevealGroup, RevealItem } from "./motion/Reveal";
 import { GALLERY_ITEMS, SITE } from "@/lib/site";
 
 export default function Gallery() {
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+  const rawProgress = useMotionValue(0);
+  const progress = useSpring(rawProgress, { stiffness: 260, damping: 40 });
+
+  const measure = useCallback(() => {
+    const el = strip.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    // The track never shows empty: it starts at the share already in view.
+    rawProgress.set(max > 0 ? (el.scrollLeft + el.clientWidth) / el.scrollWidth : 1);
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft < max - 4);
+  }, [rawProgress]);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  const page = (dir: 1 | -1) => {
+    const el = strip.current;
+    const card = el?.querySelector<HTMLElement>("[data-card]");
+    if (!el || !card) return;
+    el.scrollBy({ left: dir * (card.offsetWidth + 20) * 2, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -20,47 +49,81 @@ export default function Gallery() {
   }, [lightbox]);
 
   return (
-    <section id="gallery" className="relative bg-charcoal/50 py-24 sm:py-32">
+    <section id="gallery" className="section-tint relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           kicker="Gallery"
           title="Moments From the Floor"
           intro="Crowds, booths, lights and celebrations. These frames are placeholders — they'll be replaced with approved photos and clips supplied by DJ Jimmy Tabz."
         />
+        {/* strip controls: arrows for mouse and keyboard users, plus a track
+            that shows how far through the strip you are */}
+        <div className="mb-5 flex items-center gap-4">
+          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <motion.div className="h-full origin-left bg-gradient-to-r from-rose-500 to-violet-500" style={{ scaleX: progress }} />
+          </div>
+          <div className="flex gap-2">
+            {[
+              { dir: -1 as const, label: "Previous photos", icon: "M15 18l-6-6 6-6", enabled: canPrev },
+              { dir: 1 as const, label: "Next photos", icon: "M9 18l6-6-6-6", enabled: canNext },
+            ].map((b) => (
+              <button
+                key={b.dir}
+                onClick={() => page(b.dir)}
+                disabled={!b.enabled}
+                aria-label={b.label}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-zinc-200 transition-[background-color,border-color,transform,opacity] duration-300 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/5 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <path d={b.icon} />
+                </svg>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* horizontal scroll strip */}
-      <div className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 lg:px-[max(1.5rem,calc((100vw-80rem)/2))]">
+      <RevealGroup
+        ref={strip}
+        onScroll={measure}
+        gap={0.06}
+        className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-6 pb-6 pt-2 lg:px-[max(1.5rem,calc((100vw-80rem)/2))]"
+      >
         {GALLERY_ITEMS.map((item, i) => (
-          <motion.button
-            key={item.label}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: (i % 4) * 0.08 }}
-            onClick={() => setLightbox(i)}
-            aria-label={`Open ${item.label} in fullscreen`}
-            className={`group relative aspect-[3/4] w-64 shrink-0 snap-center overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br ${item.hue} transition-transform duration-300 hover:-translate-y-2 sm:w-72`}
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.08),transparent_60%)]" aria-hidden />
-            <span className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-80 transition-transform duration-500 group-hover:scale-110" aria-hidden>
-              {item.icon}
-            </span>
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 text-left">
-              <p className="font-display text-lg tracking-wide text-white">{item.label}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-zinc-400">Placeholder — approved media pending</p>
-            </div>
-          </motion.button>
+          <RevealItem key={item.label} className="shrink-0 snap-center" data-card>
+            <button
+              onClick={() => setLightbox(i)}
+              aria-label={`Open ${item.label} in fullscreen`}
+              className={`card-hover group relative block aspect-[3/4] w-64 overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br ${item.hue} sm:w-72`}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.08),transparent_60%)]" aria-hidden />
+              <span
+                className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-80 transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:scale-125"
+                aria-hidden
+              >
+                {item.icon}
+              </span>
+              <span
+                className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white opacity-0 backdrop-blur transition-[opacity,transform] duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                aria-hidden
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+                View
+              </span>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 text-left">
+                <p className="font-display text-lg tracking-wide text-white">{item.label}</p>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-zinc-400">Placeholder — approved media pending</p>
+              </div>
+            </button>
+          </RevealItem>
         ))}
-      </div>
+      </RevealGroup>
 
-      <div className="mt-10 text-center">
-        <a
-          href={SITE.instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-3 rounded-full border border-zinc-700 px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-white transition hover:border-fuchsia-500 hover:shadow-glow-purple"
-        >
+      <Reveal className="mt-10 text-center">
+        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-md">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <rect x="2" y="2" width="20" height="20" rx="5" />
             <circle cx="12" cy="12" r="4.5" />
@@ -68,7 +131,7 @@ export default function Gallery() {
           </svg>
           Follow {SITE.instagramHandle}
         </a>
-      </div>
+      </Reveal>
 
       {/* lightbox */}
       <AnimatePresence>
