@@ -373,3 +373,11 @@ textarea:focus-visible {
     transition-duration: 0.15s !important;
   }
 }
+
+/* Pages other than home: clear the fixed header, then stack framed sections. */
+@layer components {
+  .page-main {
+    @apply flex flex-col gap-3 pb-3;
+    padding-top: 68px;
+  }
+}

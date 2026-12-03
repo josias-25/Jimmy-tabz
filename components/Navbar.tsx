@@ -1,27 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { EASE, stagger } from "@/lib/motion";
 import SoundToggle from "./SoundToggle";
 
-/** Which nav section is in the middle band of the viewport right now. */
-function useActiveSection() {
-  const [active, setActive] = useState("home");
-  useEffect(() => {
-    const ids = NAV_LINKS.map((l) => l.href.slice(1));
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-  return active;
+/** The nav link for the current page ("/" only matches the homepage). */
+function useActivePage() {
+  const pathname = usePathname() ?? "/";
+  const match = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  return NAV_LINKS.find((l) => match(l.href))?.href ?? null;
 }
 
 /** Record mark: a disc with its centre label and a tonearm. */
@@ -38,7 +29,9 @@ function Mark() {
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const active = useActiveSection();
+  const active = useActivePage();
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40, restDelta: 0.001 });
 
@@ -56,11 +49,15 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const docked = scrolled || open;
+  // Close the menu once the next page is showing.
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Only the homepage has the hero frame for the nav to sit in.
+  const docked = scrolled || open || !onHome;
 
   return (
-    // At the top the nav sits inside the hero frame (Verra); once the page
-    // scrolls it becomes a full-width frosted bar.
+    // At the top of the homepage the nav sits inside the hero frame (Verra);
+    // elsewhere, and once the page scrolls, it is a full-width frosted bar.
     <header
       className={`fixed z-50 transition-[top,left,right,background-color,box-shadow,border-radius] duration-500 [transition-timing-function:var(--ease-out)] ${
         docked
@@ -74,16 +71,16 @@ export default function Navbar() {
         }`}
         aria-label="Main navigation"
       >
-        <a href="#home" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80">
+        <Link href="/" aria-label="DJ Jimmy Tabz — home" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80">
           <Mark />
           <span className="text-[17px] font-medium tracking-[-0.01em]">DJ Jimmy Tabz</span>
-        </a>
+        </Link>
 
         <div className="flex items-center gap-1">
           {/* frosted pill with a highlight that slides to the current section */}
           <ul className="hidden h-9 items-center rounded-lg bg-[rgba(150,150,150,0.22)] p-1 backdrop-blur-[14px] xl:flex">
             {NAV_LINKS.map((l) => {
-              const isActive = active === l.href.slice(1);
+              const isActive = active === l.href;
               return (
                 <li key={l.href} className="relative h-full">
                   {isActive && (
@@ -94,24 +91,24 @@ export default function Navbar() {
                       aria-hidden
                     />
                   )}
-                  <a
+                  <Link
                     href={l.href}
-                    aria-current={isActive ? "true" : undefined}
+                    aria-current={isActive ? "page" : undefined}
                     className={`relative flex h-full items-center rounded-md px-3 text-[13.5px] transition-colors ${
                       isActive ? "text-white" : "text-white/70 hover:text-white"
                     }`}
                   >
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
           </ul>
           <div className="ml-1 flex items-center gap-2">
             <SoundToggle />
-            <a href="#booking" className="btn btn-primary btn-sm btn-attn hidden sm:inline-flex">
+            <Link href="/booking" className="btn btn-primary btn-sm btn-attn hidden sm:inline-flex">
               Book now
-            </a>
+            </Link>
             <button
               className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-lg bg-[rgba(150,150,150,0.22)] backdrop-blur-[14px] transition-colors hover:bg-[rgba(150,150,150,0.34)] xl:hidden"
               onClick={() => setOpen(!open)}
@@ -148,31 +145,31 @@ export default function Navbar() {
           >
             <motion.ul initial="hidden" animate="show" variants={stagger(0.04, 0.05)} className="flex flex-col px-6 pt-3">
               {NAV_LINKS.map((l) => {
-                const isActive = active === l.href.slice(1);
+                const isActive = active === l.href;
                 return (
                   <motion.li
                     key={l.href}
                     variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0, transition: { ease: EASE } } }}
                   >
-                    <a
+                    <Link
                       href={l.href}
                       onClick={() => setOpen(false)}
-                      aria-current={isActive ? "true" : undefined}
+                      aria-current={isActive ? "page" : undefined}
                       className={`flex items-center justify-between border-b border-white/[0.06] py-3.5 text-[17px] transition-colors ${
                         isActive ? "text-white" : "text-white/60 hover:text-white"
                       }`}
                     >
                       {l.label}
                       {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a4c]" aria-hidden />}
-                    </a>
+                    </Link>
                   </motion.li>
                 );
               })}
             </motion.ul>
             <div className="grid grid-cols-2 gap-2.5 px-6 pb-6 pt-5">
-              <a href="#booking" onClick={() => setOpen(false)} className="btn btn-primary btn-md">
+              <Link href="/booking" onClick={() => setOpen(false)} className="btn btn-primary btn-md">
                 Book now
-              </a>
+              </Link>
               <a href={`tel:${SITE.phone}`} className="btn btn-ghost btn-md">
                 Call
               </a>

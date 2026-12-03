@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { DURATION, EASE, VIEWPORT } from "@/lib/motion";
 import { SplitWords } from "./motion/Reveal";
+import { useHeadingTag } from "./PageLead";
 
 export default function SectionHeading({
   kicker,
@@ -13,6 +14,7 @@ export default function SectionHeading({
   title: string;
   intro?: string;
 }) {
+  const Heading = useHeadingTag();
   return (
     <div className="mx-auto mb-14 max-w-3xl text-center">
       <motion.p
@@ -25,9 +27,9 @@ export default function SectionHeading({
         <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a4c]" aria-hidden />
         {kicker}
       </motion.p>
-      <h2 className="text-[clamp(2.1rem,5vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em] [text-wrap:balance]">
+      <Heading className="text-[clamp(2.1rem,5vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em] [text-wrap:balance]">
         <SplitWords text={title} delay={0.05} wordClassName="text-verra" />
-      </h2>
+      </Heading>
       {intro && (
         <motion.p
           initial={{ opacity: 0, y: 12 }}

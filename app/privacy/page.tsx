@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       </RevealGroup>
 
       <Reveal delay={0.3} className="mt-12 border-t border-zinc-800 pt-8">
-        <Link href="/#booking" className="btn btn-primary btn-md">
+        <Link href="/booking" className="btn btn-primary btn-md">
           Book DJ Jimmy <span className="nudge" aria-hidden>→</span>
         </Link>
       </Reveal>

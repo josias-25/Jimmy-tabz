@@ -10,21 +10,29 @@ Premium, fully responsive portfolio and booking site for **DJ Jimmy Tabz** (Jimm
 - **Framer Motion** — intro sequence, scroll-driven "concert" experience, section reveals, sliders, accordions
 - **Zod** — booking API validation
 
+## Pages
+
+| Page | Address | What's on it |
+| --- | --- | --- |
+| Home | `/` | Vortex hero, genre ticker, **Explore** cards linking every page, the scroll-driven "Your Event. Your Crowd. Your Moment." sequence, booking banner |
+| About | `/about` | Jimmy's story with his photos, strengths, testimonial placeholders |
+| Services | `/services` | Services as a 3D record cover flow (drag, arrow keys or chips; the front record flips to what's included) |
+| Music | `/music` | Genre selector that re-lights the section per genre, genre ticker |
+| Gallery | `/gallery` | Photo strip with a keyboard-navigable full-screen view |
+| Events | `/events` | Performance highlights and the animated New England coverage map |
+| Booking | `/booking` | Booking form (`/api/booking`) and FAQ |
+| Privacy, Terms | `/privacy`, `/terms` | Policies |
+
+The header, footer, floating booking buttons, intro and sound live in the root layout (`app/layout.tsx`). Moving between pages is client-side, so the music keeps playing. Each page has its own title, description, canonical address and a single `<h1>` (`components/PageLead.tsx`); all pages are in the sitemap.
+
 ## Features
 
-- Sub-4-second opening animation (waveform → name reveal → bass-drop flash) with **Skip Intro**; disabled automatically for reduced-motion users
+- Gold logo intro with a commercial sting. It plays once per visit, only when the visit starts on the homepage, and always has **Skip intro**; it is off for reduced-motion visitors
 - Hero: a live canvas vortex ring that follows the pointer, pauses off-screen, drops to a lighter version on slow devices, and shows one still frame for reduced motion
-- About, "Where the energy lives" venues, services as a 3D record cover flow (drag, arrow keys or chips; the front record flips to what's included)
-- Genre selector that re-lights the section per genre (Afrobeats, Amapiano, Hip-Hop, R&B, Afro-House, Dancehall, Reggae, International, Top 40, Old School, Custom)
-- Horizontal-scroll gallery with keyboard-navigable fullscreen lightbox (placeholder frames until approved media is supplied)
-- Scroll-driven featured experience ending on "Your Event. Your Crowd. Your Moment."
-- Animated New England coverage map (Portland + Boston glow markers)
-- Testimonial slider with **clearly labeled placeholders** (no invented reviews)
-- Animated FAQ accordion
-- Full booking form → `/api/booking` with honeypot spam protection, rate limiting, zod validation, and email delivery via Resend
-- Floating desktop CTA + sticky mobile booking bar
-- Sound strictly opt-in: a WebAudio-synthesized ambient pulse behind a visible on/off toggle — no autoplay, no copyrighted audio
-- SEO: metadata + keywords, Open Graph image, LocalBusiness + Person JSON-LD, sitemap, robots
+- Original Amapiano background music (see below) with a navbar on/off button
+- Booking form with honeypot spam protection, rate limiting, zod validation and email to Jimmy (see below)
+- Floating desktop booking button + sticky mobile booking bar (hidden on the booking page)
+- SEO: per-page metadata, Open Graph image, LocalBusiness + Person JSON-LD, sitemap, robots
 - Accessibility: keyboard navigation, focus rings, aria labels, strong contrast, `prefers-reduced-motion` support
 
 ## Getting Started

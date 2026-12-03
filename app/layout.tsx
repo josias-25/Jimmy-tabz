@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { SITE } from "@/lib/site";
 import Providers from "./providers";
+import IntroLoader from "@/components/IntroLoader";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import FloatingCTA from "@/components/FloatingCTA";
 import "./globals.css";
 
 const body = Inter({
@@ -109,7 +113,15 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Providers>{children}</Providers>
+        {/* The header, footer, booking buttons and sound live here, so they
+            persist — and the music keeps playing — as visitors change pages. */}
+        <Providers>
+          <IntroLoader />
+          <Navbar />
+          {children}
+          <Footer />
+          <FloatingCTA />
+        </Providers>
       </body>
     </html>
   );

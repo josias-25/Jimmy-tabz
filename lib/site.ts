@@ -13,15 +13,13 @@ export const SITE = {
 };
 
 export const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Performances", href: "#performances" },
-  { label: "Services", href: "#services" },
-  { label: "Music", href: "#music" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Events", href: "#experience" },
-  { label: "Booking", href: "#booking" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Music", href: "/music" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Events", href: "/events" },
+  { label: "Booking", href: "/booking" },
 ];
 
 export type Genre = {

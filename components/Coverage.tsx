@@ -5,6 +5,7 @@ import SectionHeading from "./SectionHeading";
 import { Reveal } from "./motion/Reveal";
 import { EASE, VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { SERVICE_AREAS } from "@/lib/site";
+import Link from "next/link";
 
 /**
  * Stylized (non-geographic-precise) New England coastline with glowing
@@ -121,9 +122,9 @@ export default function Coverage() {
               Traveling for a destination wedding or an event outside these areas? Send the details — most New England
               requests can be accommodated.
             </p>
-            <a href="#booking" className="btn btn-primary btn-md mt-6">
+            <Link href="/booking" className="btn btn-primary btn-md mt-6">
               Check Availability <span className="nudge" aria-hidden>→</span>
-            </a>
+            </Link>
           </Reveal>
         </div>
       </div>

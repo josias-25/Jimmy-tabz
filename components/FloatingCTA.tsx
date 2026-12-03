@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { SITE } from "@/lib/site";
+import Link from "next/link";
 
 /**
  * Floating booking button (desktop) + sticky booking bar with a call button
- * (mobile). Appears after the hero, steps aside while the form is on screen.
+ * (mobile). Appears once the visitor scrolls (past the hero on the homepage),
+ * steps aside while a booking form is on screen, and stays off the booking page.
  */
 export default function FloatingCTA() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname === "/booking") {
+      setVisible(false);
+      return;
+    }
     const onScroll = () => {
-      const past = window.scrollY > window.innerHeight * 0.9;
+      const past = window.scrollY > (pathname === "/" ? window.innerHeight * 0.9 : 320);
       const booking = document.getElementById("booking");
       let nearForm = false;
       if (booking) {
@@ -26,7 +34,7 @@ export default function FloatingCTA() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   return (
     <AnimatePresence>
@@ -40,14 +48,14 @@ export default function FloatingCTA() {
             transition={{ duration: 0.5, ease: EASE }}
             className="fixed bottom-8 right-8 z-40 hidden md:block"
           >
-            <a href="#booking" className="btn btn-primary btn-lg btn-attn">
+            <Link href="/booking" className="btn btn-primary btn-lg btn-attn">
               <span className="flex h-4 items-end gap-[2px]" aria-hidden>
                 {[0, 1, 2].map((i) => (
                   <span key={i} className="eq-bar w-[3px] rounded-sm bg-[#0b0b0c]" style={{ height: "100%", animationDelay: `${i * 140}ms` }} />
                 ))}
               </span>
               Book DJ Jimmy Tabz
-            </a>
+            </Link>
           </motion.div>
 
           <motion.div
@@ -60,9 +68,9 @@ export default function FloatingCTA() {
             style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
           >
             <div className="flex gap-2">
-              <a href="#booking" className="btn btn-primary btn-md flex-1">
+              <Link href="/booking" className="btn btn-primary btn-md flex-1">
                 Book DJ Jimmy
-              </a>
+              </Link>
               <a href={`tel:${SITE.phone}`} className="btn btn-ghost btn-md" aria-label={`Call ${SITE.phoneDisplay}`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />

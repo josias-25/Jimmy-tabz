@@ -6,6 +6,7 @@ import { usePrefersReducedMotion } from "@/lib/hooks";
 import { DURATION, EASE, stagger, useIntroDone } from "@/lib/motion";
 import { SITE } from "@/lib/site";
 import Vortex from "./hero/Vortex";
+import Link from "next/link";
 
 const OCCASIONS = ["weddings", "nightclubs", "graduations", "birthdays", "concerts", "fundraisers"];
 
@@ -141,9 +142,9 @@ export default function Hero() {
               variants={rise}
               className="mx-auto mt-[calc(var(--u)*22)] flex max-w-sm flex-col items-stretch gap-2.5 sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-3"
             >
-              <a href="#booking" className="btn btn-primary btn-lg btn-attn">
+              <Link href="/booking" className="btn btn-primary btn-lg btn-attn">
                 Book DJ Jimmy <span className="nudge" aria-hidden>→</span>
-              </a>
+              </Link>
               <a href="#experience" className="btn btn-ghost btn-lg">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M8 5v14l11-7z" />
@@ -156,9 +157,9 @@ export default function Hero() {
               variants={rise}
               className="mt-[calc(var(--u)*16)] flex flex-col items-center gap-1.5 text-[13px] text-white/55 sm:flex-row sm:justify-center sm:gap-5 max-md:mt-4"
             >
-              <a href="#performances" className="link-draw text-white/75 hover:text-white">
+              <Link href="/events" className="link-draw text-white/75 hover:text-white">
                 View upcoming events
-              </a>
+              </Link>
               <span className="hidden h-3 w-px bg-white/20 sm:block" aria-hidden />
               <span>
                 Prefer to talk?{" "}

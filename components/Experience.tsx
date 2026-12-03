@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import Link from "next/link";
 
 /**
  * "Featured Experience" — a pinned, scroll-driven concert sequence:
@@ -87,9 +88,9 @@ export default function Experience() {
             Your Crowd. <br className="sm:hidden" />
             <span className="text-verra">Your Moment.</span>
           </h2>
-          <a href="#booking" className="btn btn-primary btn-lg btn-attn mt-10">
+          <Link href="/booking" className="btn btn-primary btn-lg btn-attn mt-10">
             Let&apos;s create your night <span className="nudge" aria-hidden>→</span>
-          </a>
+          </Link>
         </motion.div>
 
         {/* scroll hint at sequence start */}

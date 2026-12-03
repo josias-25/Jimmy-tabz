@@ -7,6 +7,7 @@ import { Reveal } from "./motion/Reveal";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { EASE } from "@/lib/motion";
 import { SERVICES, type ServiceMotif } from "@/lib/site";
+import Link from "next/link";
 
 /*
  * Services as a run of records, adapted from the MotionSites "Album Flow"
@@ -389,9 +390,9 @@ export default function Services() {
                         </li>
                       ))}
                     </ul>
-                    <a href="#booking" className="btn btn-primary btn-sm m-[4%] self-start">
+                    <Link href="/booking" className="btn btn-primary btn-sm m-[4%] self-start">
                       Check availability <span className="nudge" aria-hidden>→</span>
-                    </a>
+                    </Link>
                   </div>
                 )}
               </div>
@@ -471,9 +472,9 @@ export default function Services() {
           <button onClick={toggleFlip} className="btn btn-ghost btn-md">
             {flipped === null ? "See what's included" : "Back to the records"}
           </button>
-          <a href="#booking" className="btn btn-primary btn-md">
+          <Link href="/booking" className="btn btn-primary btn-md">
             Check availability <span className="nudge" aria-hidden>→</span>
-          </a>
+          </Link>
         </div>
         <p className="mt-4 text-center text-xs text-white/35">Drag or use ← → to browse · click the front record to flip it</p>
       </div>

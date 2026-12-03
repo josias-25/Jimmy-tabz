@@ -7,6 +7,7 @@ import { Reveal, RevealGroup, RevealItem } from "./motion/Reveal";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { PHOTOS, SITE } from "@/lib/site";
 import Picture from "./Picture";
+import Link from "next/link";
 
 const STRENGTHS = [
   "Crowd-first set building",
@@ -89,9 +90,9 @@ export default function About() {
               ))}
             </RevealGroup>
             <Reveal delay={0.15} className="pt-4">
-              <a href="#booking" className="btn btn-primary btn-md">
+              <Link href="/booking" className="btn btn-primary btn-md">
                 Plan Your Event <span className="nudge" aria-hidden>→</span>
-              </a>
+              </Link>
             </Reveal>
           </div>
         </div>

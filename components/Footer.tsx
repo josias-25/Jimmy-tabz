@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { SITE, SERVICE_AREAS } from "@/lib/site";
+import { NAV_LINKS, SITE, SERVICE_AREAS } from "@/lib/site";
 
 export default function Footer() {
   return (
     <footer id="contact" className="frame mb-3">
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-16 md:pb-16">
-        <div className="grid gap-12 md:grid-cols-4">
+        <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-5">
           {/* brand */}
-          <div className="md:col-span-2">
+          <div className="sm:col-span-2">
             <p className="flex items-center gap-2.5 text-xl font-medium tracking-[-0.01em] text-white">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
                 <circle cx="11" cy="13" r="8.5" />
@@ -36,6 +36,20 @@ export default function Footer() {
             </a>
           </div>
 
+          {/* pages */}
+          <nav aria-label="Footer">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">Pages</h3>
+            <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="link-draw transition-colors hover:text-white">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           {/* contact + booking */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.3em] text-zinc-500">Booking & Contact</h3>
@@ -46,9 +60,9 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#booking" className="link-draw transition-colors hover:text-white">
+                <Link href="/booking" className="link-draw transition-colors hover:text-white">
                   📅 Request availability online
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

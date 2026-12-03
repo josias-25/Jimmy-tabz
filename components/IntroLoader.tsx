@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { markIntroDone } from "@/lib/motion";
@@ -14,8 +15,26 @@ import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
  * sting (lib/sound.ts) plays with it where the browser allows sound;
  * otherwise a "Tap for sound" chip offers it.
  */
+// Once per browser session: coming back to the homepage doesn't replay it.
+// (Module-level so React's development double-run of effects reads it once.)
+let seenThisSession: boolean | null = null;
+function introAlreadySeen() {
+  if (seenThisSession === null) {
+    try {
+      seenThisSession = sessionStorage.getItem("jt-intro") === "1";
+      sessionStorage.setItem("jt-intro", "1");
+    } catch {
+      seenThisSession = false;
+    }
+  }
+  return seenThisSession;
+}
+
 export default function IntroLoader() {
-  const [show, setShow] = useState(true);
+  // Lives in the root layout: it plays once per session, and only when the
+  // visit starts on the homepage — never on moving between pages.
+  const pathname = usePathname();
+  const [show, setShow] = useState(() => pathname === "/");
   const reduced = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
@@ -23,7 +42,7 @@ export default function IntroLoader() {
   const skipped = useRef(false);
 
   useEffect(() => {
-    if (reduced) {
+    if (reduced || !show || introAlreadySeen()) {
       setShow(false);
       return;
     }
