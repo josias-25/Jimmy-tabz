@@ -24,7 +24,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-white/70">
         {label} {required && <span className="text-rose-500" aria-hidden>*</span>}
       </label>
       {children}
@@ -66,14 +66,14 @@ export default function Booking() {
   };
 
   return (
-    <section id="booking" className="section-tint relative overflow-hidden py-24 sm:py-32">
+    <section id="booking" className="frame relative py-24 sm:py-32">
       <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-rose-800/10 blur-[130px]" aria-hidden />
       <div className="pointer-events-none absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-violet-800/10 blur-[130px]" aria-hidden />
 
       <div className="mx-auto max-w-4xl px-6">
         <SectionHeading
           kicker="Booking"
-          title="Bring the Energy to Your Event"
+          title="Bring the energy to your event"
           intro="Tell us about your event, and DJ Jimmy Tabz will help create the right experience for your guests."
         />
 
@@ -95,7 +95,7 @@ export default function Booking() {
                 initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.45, ease: EASE, delay: 0.55 }}
               />
             </svg>
-            <h3 ref={successHeading} tabIndex={-1} className="font-display mt-5 text-3xl tracking-wide text-white outline-none">
+            <h3 ref={successHeading} tabIndex={-1} className="font-semibold tracking-[-0.02em] mt-5 text-3xl text-white outline-none">
               Request Received!
             </h3>
             <p className="mx-auto mt-4 max-w-md text-zinc-300">
@@ -180,7 +180,7 @@ export default function Booking() {
             </div>
 
             <fieldset className="mt-6">
-              <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+              <legend className="mb-2 text-[13px] font-medium text-white/70">
                 Preferred Music Genres
               </legend>
               <div className="flex flex-wrap gap-2">

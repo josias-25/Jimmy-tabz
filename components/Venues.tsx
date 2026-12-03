@@ -6,11 +6,11 @@ import { VENUES } from "@/lib/site";
 
 export default function Venues() {
   return (
-    <section id="performances" className="section-tint relative py-24 sm:py-32">
+    <section id="performances" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           kicker="Performances"
-          title="Where the Energy Lives"
+          title="Where the energy lives"
           intro="From Portland's premier stages to private New England celebrations — highlights from the rooms DJ Jimmy Tabz has moved."
         />
 
@@ -37,7 +37,7 @@ export default function Venues() {
                     {v.type}
                   </span>
                 )}
-                <h3 className="font-display text-2xl tracking-wide text-white">
+                <h3 className="font-semibold tracking-[-0.02em] text-2xl text-white">
                   {v.href ? (
                     <a href={v.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-rose-400">
                       {v.name} <span className="nudge text-base" aria-hidden>↗</span>

@@ -46,42 +46,74 @@ export const GENRES: Genre[] = [
   { name: "Custom Requests", color: "#22d3ee", glow: "rgba(34,211,238,0.35)", speed: 0.9, blurb: "Your event, your soundtrack — playlists built around your people and your moment." },
 ];
 
-export const SERVICES = [
+export type ServiceMotif = "rings" | "sun" | "dots" | "wave" | "stripes" | "orbit";
+
+/**
+ * Services, presented as a run of records in the cover flow. Each sleeve
+ * has its own colour and motif; `includes` is the "tracklist" on the back.
+ */
+export const SERVICES: {
+  title: string;
+  short: string;
+  more: string;
+  includes: string[];
+  color: string;
+  ink: "light" | "dark";
+  motif: ServiceMotif;
+}[] = [
   {
     title: "Nightclubs & Concerts",
-    icon: "🎛️",
     short: "High-energy sets designed for nightlife, concerts, lounges, and packed dance floors.",
     more: "Peak-time mixing, seamless genre transitions and crowd reading honed at Portland's busiest rooms — including sets at AURA Maine and New Bujabelle.",
+    includes: ["Peak-time and open-to-close sets", "Opening and support slots", "Afrobeats, Amapiano, hip-hop & more", "Plugs into house sound systems", "Promo-ready for your flyers"],
+    color: "#b01e50",
+    ink: "light",
+    motif: "rings",
   },
   {
     title: "Weddings & Receptions",
-    icon: "💍",
     short: "Customized music planning, professional announcements, special dances, and an unforgettable reception experience.",
     more: "Full planning consultations, ceremony and cocktail-hour audio, MC services, and multicultural music programs tailored to both families.",
+    includes: ["Planning consultation", "Ceremony & cocktail-hour music", "MC and announcements", "First dance & special moments", "Multicultural music programs"],
+    color: "#f1d9c0",
+    ink: "dark",
+    motif: "sun",
   },
   {
     title: "Graduation Parties",
-    icon: "🎓",
     short: "Energetic, age-appropriate music that celebrates an important achievement.",
     more: "Clean edits on request, all-ages programming, and the hype moments that make a milestone feel like a headline show.",
+    includes: ["Clean edits on request", "All-ages programming", "Graduate shout-outs", "Indoor or outdoor setups", "Requests from the guests"],
+    color: "#1f3350",
+    ink: "light",
+    motif: "dots",
   },
   {
     title: "Birthday Parties",
-    icon: "🎂",
     short: "Customized playlists and crowd-focused entertainment for milestone birthdays and private celebrations.",
     more: "From intimate dinners to full-scale milestone blowouts — shout-outs, surprise moments and a soundtrack built around the guest of honor.",
+    includes: ["Playlist built around the guest of honor", "Shout-outs & surprise moments", "Milestone birthday sets", "Dinner-to-dance-floor pacing", "Sound & lighting options"],
+    color: "#e85a18",
+    ink: "light",
+    motif: "wave",
   },
   {
     title: "Corporate & Community Events",
-    icon: "🏢",
     short: "Professional entertainment for company celebrations, cultural gatherings, fundraisers, and community events.",
     more: "Reliable, polished and on schedule — background ambience through awards segments to end-of-night dance floors.",
+    includes: ["Background & networking music", "Awards and program segments", "Wireless microphones", "Cultural & community celebrations", "On-time, professional setup"],
+    color: "#2b2b31",
+    ink: "light",
+    motif: "stripes",
   },
   {
     title: "Private Parties",
-    icon: "🎉",
     short: "Music and entertainment customized around the host, audience, venue, and occasion.",
     more: "House parties, holiday gatherings, engagement celebrations and everything between — planned with you, delivered for your guests.",
+    includes: ["House & holiday parties", "Engagement celebrations", "Set planned with the host", "Sized to your venue", "Guest requests welcome"],
+    color: "#6b1d2f",
+    ink: "light",
+    motif: "orbit",
   },
 ];
 

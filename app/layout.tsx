@@ -1,15 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SITE } from "@/lib/site";
 import Providers from "./providers";
 import "./globals.css";
-
-const display = Anton({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 const body = Inter({
   subsets: ["latin"],
@@ -59,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08080a",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
 };
@@ -108,7 +101,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={body.variable}>
       <body className="font-body antialiased bg-night">
         <script
           type="application/ld+json"

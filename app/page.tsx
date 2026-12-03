@@ -20,7 +20,9 @@ export default function Home() {
     <>
       <IntroLoader />
       <Navbar />
-      <main>
+      {/* the hero carries its own inset; the sections after it are frames
+          stacked with an even gap */}
+      <main className="flex flex-col gap-3 pb-3">
         <Hero />
         <GenreTicker />
         <About />

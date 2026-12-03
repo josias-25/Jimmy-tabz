@@ -3,9 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --accent: #e11d48;
-  --accent-glow: rgba(225, 29, 72, 0.35);
-  --bg: #08080a;
+  --accent: #ff5a3c;
+  --accent-glow: rgba(255, 110, 60, 0.35);
+  --bg: #000;
+  --peach: #ffb48c;
+  /* Verra frame: the page sits inside hairline-bordered rounded panels. */
+  --frame-x: 5vw;
+  --frame-r: 18px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --header-h: 76px;
   color-scheme: dark;
@@ -38,10 +42,10 @@ body {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0c0f;
+  background: #000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a33;
+  background: #26262b;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -119,7 +123,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2px solid var(--peach);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -137,12 +141,11 @@ textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.55rem;
     overflow: hidden;
-    border-radius: 9999px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
+    border-radius: 10px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     white-space: nowrap;
     transition:
       transform 0.35s var(--ease-out),
@@ -164,57 +167,55 @@ textarea:focus-visible {
     opacity: 0.6;
     transform: none;
   }
-  .btn-lg { padding: 1rem 2rem; font-size: 0.8125rem; }
-  .btn-md { padding: 0.8rem 1.6rem; font-size: 0.75rem; }
-  .btn-sm { padding: 0.55rem 1.15rem; font-size: 0.6875rem; }
+  .btn-lg { height: 3rem; padding: 0 1.5rem; font-size: 0.975rem; }
+  .btn-md { height: 2.6rem; padding: 0 1.15rem; font-size: 0.9rem; }
+  .btn-sm { height: 2rem; padding: 0 0.85rem; font-size: 0.85rem; border-radius: 8px; }
 
+  /* Primary: white with dark text; hover lifts and gains a soft ember glow. */
   .btn-primary {
-    background: #e11d48;
-    color: #fff;
-    box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    background: #fff;
+    color: #0b0b0c;
+    box-shadow: 0 0 0 0 rgba(255, 122, 76, 0);
   }
   .btn-primary:hover {
-    background: #f43f5e;
-    box-shadow: 0 16px 40px -10px rgba(244, 63, 94, 0.85), 0 0 0 4px rgba(244, 63, 94, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: 0 12px 36px -8px rgba(255, 122, 76, 0.6), 0 0 0 4px rgba(255, 143, 98, 0.12);
   }
-  /* Shine: a soft highlight that sweeps across on hover. */
+  /* Shine: a warm highlight that sweeps across on hover. */
   .btn-primary::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.38) 50%, transparent 65%);
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 190, 150, 0.55) 50%, transparent 65%);
     transform: translateX(-120%);
     transition: transform 0.75s var(--ease-out);
   }
   .btn-primary:hover::after {
     transform: translateX(120%);
   }
-  /* Attention: the main CTA repeats the shine now and then while idle. */
-  @keyframes btn-shine {
-    0%, 72% { transform: translateX(-120%); }
-    100% { transform: translateX(120%); }
+  /* Attention: the main CTA breathes a faint glow while idle. */
+  @keyframes btn-breathe {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 122, 76, 0); }
+    50% { box-shadow: 0 0 34px 0 rgba(255, 122, 76, 0.42); }
   }
-  .btn-attn::after {
-    animation: btn-shine 5.5s var(--ease-out) 1.2s infinite;
+  .btn-attn {
+    animation: btn-breathe 3.6s ease-in-out 1.5s infinite;
   }
-  .btn-attn:hover::after {
+  .btn-attn:hover {
     animation: none;
   }
 
+  /* Secondary: Verra's frosted grey pill. */
   .btn-ghost {
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.03);
-    color: #e4e4e7;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: rgba(150, 150, 150, 0.22);
+    color: #fff;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   }
   .btn-ghost:hover {
-    border-color: rgba(196, 181, 253, 0.7);
-    background: rgba(124, 58, 237, 0.12);
-    color: #fff;
-    box-shadow: 0 12px 32px -12px rgba(124, 58, 237, 0.75);
+    background: rgba(150, 150, 150, 0.34);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 12px 30px -14px rgba(0, 0, 0, 0.9);
   }
 
   /* Text link with an underline that draws in from the left. */
@@ -262,8 +263,8 @@ textarea:focus-visible {
     pointer-events: none;
     background: radial-gradient(
       380px circle at var(--mx, 50%) var(--my, 0%),
-      rgba(244, 63, 94, 0.16),
-      rgba(124, 58, 237, 0.08) 40%,
+      rgba(255, 110, 60, 0.14),
+      rgba(176, 30, 80, 0.08) 40%,
       transparent 70%
     );
     opacity: 0;
@@ -280,7 +281,7 @@ textarea:focus-visible {
     }
   }
   .card-hover:focus-within {
-    border-color: rgba(34, 211, 238, 0.55);
+    border-color: rgba(255, 180, 140, 0.55);
   }
   .card-hover:active {
     transform: translateY(-1px) scale(0.995);
@@ -296,16 +297,32 @@ textarea:focus-visible {
   }
 
   /* ------------------------------------------------------------------ */
-  /* Section flow: tinted sections fade in and out instead of hard edges.*/
+  /* Frames: each section is a rounded, hairline-bordered black panel    */
+  /* inset from the page edge, as in the Verra design.                   */
   /* ------------------------------------------------------------------ */
-  .section-tint {
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      rgba(18, 18, 22, 0.7) 14%,
-      rgba(18, 18, 22, 0.7) 86%,
-      transparent
-    );
+  .frame {
+    position: relative;
+    margin-inline: var(--frame-x);
+    border-radius: var(--frame-r);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: #050506;
+    /* clip, not hidden: hidden would make the frame a scroll container
+       and break sticky children (the Experience sequence). */
+    overflow: clip;
+  }
+  @media (max-width: 767px) {
+    :root {
+      --frame-x: 10px;
+      --frame-r: 14px;
+    }
+  }
+
+  /* Cream-to-ember fill used for display type. */
+  .text-verra {
+    background-image: linear-gradient(12deg, #fffaf6 28%, #ffe6d6 46%, #ffbc98 66%, #ff8f62 88%, #ff7a4c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   /* --- Genre ticker --- */
@@ -341,7 +358,7 @@ textarea:focus-visible {
   .marker-pulse,
   .marquee-track,
   .caret,
-  .btn-attn::after {
+  .btn-attn {
     animation: none !important;
   }
   .btn:hover,

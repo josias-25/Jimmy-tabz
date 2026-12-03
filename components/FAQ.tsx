@@ -10,11 +10,11 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="relative py-24 sm:py-32">
+    <section id="faq" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-3xl px-6">
         <SectionHeading
           kicker="FAQ"
-          title="Everything You Need to Know"
+          title="Everything you need to know"
           intro="Answers to the questions clients ask most before booking."
         />
 

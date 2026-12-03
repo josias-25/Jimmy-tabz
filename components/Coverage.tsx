@@ -12,11 +12,11 @@ import { SERVICE_AREAS } from "@/lib/site";
  */
 export default function Coverage() {
   return (
-    <section id="coverage" className="relative py-24 sm:py-32">
+    <section id="coverage" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           kicker="Availability & Travel"
-          title="Bringing the Energy Across New England"
+          title="Bringing the energy across New England"
           intro="Based in Portland, Maine and performing regularly in Boston — with travel available throughout the region."
         />
 
@@ -40,12 +40,12 @@ export default function Coverage() {
                   <stop offset="100%" stopColor="#101014" />
                 </linearGradient>
                 <radialGradient id="glowRose" cx="0.5" cy="0.5" r="0.5">
-                  <stop offset="0%" stopColor="#e11d48" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#e11d48" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#ff5a3c" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#ff5a3c" stopOpacity="0" />
                 </radialGradient>
                 <radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5">
-                  <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#e0346f" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#e0346f" stopOpacity="0" />
                 </radialGradient>
               </defs>
 
@@ -67,7 +67,7 @@ export default function Coverage() {
               <motion.path
                 d="M262 178 Q 240 260 232 352"
                 fill="none"
-                stroke="#e11d48"
+                stroke="#ff5a3c"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 opacity="0.75"
@@ -80,8 +80,8 @@ export default function Coverage() {
               {/* Portland marker */}
               <g>
                 <circle cx="262" cy="178" r="26" fill="url(#glowRose)" />
-                <circle cx="262" cy="178" r="9" fill="none" stroke="#e11d48" strokeWidth="1.5" className="marker-pulse" />
-                <circle cx="262" cy="178" r="6" fill="#e11d48" />
+                <circle cx="262" cy="178" r="9" fill="none" stroke="#ff5a3c" strokeWidth="1.5" className="marker-pulse" />
+                <circle cx="262" cy="178" r="6" fill="#ff5a3c" />
                 <text x="282" y="172" fill="#fff" fontSize="14" fontWeight="700">Portland</text>
                 <text x="282" y="189" fill="#9ca3af" fontSize="11">Maine · Home Base</text>
               </g>
@@ -89,8 +89,8 @@ export default function Coverage() {
               {/* Boston marker */}
               <g>
                 <circle cx="232" cy="352" r="26" fill="url(#glowViolet)" />
-                <circle cx="232" cy="352" r="9" fill="none" stroke="#8b5cf6" strokeWidth="1.5" className="marker-pulse" />
-                <circle cx="232" cy="352" r="6" fill="#8b5cf6" />
+                <circle cx="232" cy="352" r="9" fill="none" stroke="#e0346f" strokeWidth="1.5" className="marker-pulse" />
+                <circle cx="232" cy="352" r="6" fill="#e0346f" />
                 <text x="252" y="347" fill="#fff" fontSize="14" fontWeight="700">Boston</text>
                 <text x="252" y="364" fill="#9ca3af" fontSize="11">Massachusetts</text>
               </g>

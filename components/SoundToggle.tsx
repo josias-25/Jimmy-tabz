@@ -97,10 +97,10 @@ export default function SoundToggle() {
       aria-pressed={on}
       aria-label={on ? "Turn ambient sound off" : "Turn ambient sound on"}
       title={on ? "Sound: on" : "Sound: off"}
-      className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${
+      className={`flex h-9 w-9 items-center justify-center rounded-lg backdrop-blur-[14px] transition-[background-color,color,box-shadow,transform] hover:-translate-y-0.5 active:scale-95 ${
         on
-          ? "border-rose-500 text-rose-400 shadow-glow"
-          : "border-zinc-700 text-zinc-500 hover:border-zinc-500 hover:text-zinc-300"
+          ? "bg-[rgba(255,122,76,0.18)] text-[#ffb48c] shadow-[inset_0_0_0_1px_rgba(255,143,98,0.5)]"
+          : "bg-[rgba(150,150,150,0.22)] text-white/70 hover:bg-[rgba(150,150,150,0.34)] hover:text-white"
       }`}
     >
       {on ? (

@@ -23,7 +23,7 @@ export default function Experience() {
   const finaleY = useTransform(scrollYProgress, [0.78, 0.9], [40, 0]);
 
   return (
-    <section id="experience" ref={ref} className="relative h-[400svh]" aria-label="Featured experience — a scroll-through concert sequence">
+    <section id="experience" ref={ref} className="frame relative h-[400svh]" aria-label="Featured experience — a scroll-through concert sequence">
       <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden bg-black">
         {/* stage lights */}
         <motion.div style={{ opacity: lights }} className="absolute inset-0" aria-hidden>
@@ -82,13 +82,13 @@ export default function Experience() {
 
         {/* finale copy */}
         <motion.div style={{ opacity: finale, y: finaleY }} className="relative z-10 px-6 text-center">
-          <h2 className="font-display text-glow text-5xl leading-tight tracking-wide text-white sm:text-7xl">
+          <h2 className="text-5xl font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-7xl">
             Your Event. <br className="sm:hidden" />
             Your Crowd. <br className="sm:hidden" />
-            <span className="text-rose-500">Your Moment.</span>
+            <span className="text-verra">Your Moment.</span>
           </h2>
           <a href="#booking" className="btn btn-primary btn-lg btn-attn mt-10">
-            Let&apos;s Create Your Night <span className="nudge" aria-hidden>→</span>
+            Let&apos;s create your night <span className="nudge" aria-hidden>→</span>
           </a>
         </motion.div>
 

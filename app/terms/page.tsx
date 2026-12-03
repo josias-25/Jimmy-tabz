@@ -17,7 +17,7 @@ export default function TermsPage() {
         </span>
         <span className="link-draw">Back to home</span>
       </Link>
-      <h1 className="font-display mt-6 text-4xl tracking-wide text-white sm:text-5xl">
+      <h1 className="font-semibold tracking-[-0.02em] mt-6 text-4xl text-white sm:text-5xl">
         <SplitWords text="Terms of Service" play />
       </h1>
       <p className="mt-2 text-sm text-zinc-500">Last updated: July 2026</p>

@@ -39,11 +39,11 @@ export default function Testimonials() {
   const item = TESTIMONIAL_PLACEHOLDERS[index];
 
   return (
-    <section id="testimonials" className="section-tint relative py-24 sm:py-32">
+    <section id="testimonials" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-4xl px-6">
         <SectionHeading
           kicker="Testimonials"
-          title="What Clients Will Say"
+          title="What clients will say"
           intro="Authentic reviews from real clients will be featured here. The cards below are clearly marked placeholders until verified testimonials are provided."
         />
 

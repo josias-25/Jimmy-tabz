@@ -1,20 +1,20 @@
 # DJ Jimmy Tabz — Portfolio & Booking Website
 
-Premium, fully responsive 3D portfolio and booking site for **DJ Jimmy Tabz** (Jimmy Tabura) — professional event and nightlife DJ serving Portland, Maine, Boston, Massachusetts, and surrounding New England communities.
+Premium, fully responsive portfolio and booking site for **DJ Jimmy Tabz** (Jimmy Tabura) — professional event and nightlife DJ serving Portland, Maine, Boston, Massachusetts, and surrounding New England communities.
 
 ## Stack
 
 - **Next.js 14** (App Router) + **React 18** + **TypeScript**
 - **Tailwind CSS** — dark luxury palette (black / charcoal / silver / deep red / purple / neon)
-- **Three.js + React Three Fiber** — 3D hero: DJ booth, spinning vinyl, equalizer bars, floating speakers & headphones, lasers, particles, mouse/gyroscope parallax, scroll zoom
+- **Design** adapted from two MotionSites designs: *Verra Events* (black page, hairline frames, canvas vortex ring, cream-to-ember display type, white and frosted buttons) and *Album Flow* (3D cover flow, used for the services)
 - **Framer Motion** — intro sequence, scroll-driven "concert" experience, section reveals, sliders, accordions
 - **Zod** — booking API validation
 
 ## Features
 
 - Sub-4-second opening animation (waveform → name reveal → bass-drop flash) with **Skip Intro**; disabled automatically for reduced-motion users
-- Full-screen 3D hero with CSS fallback on low-powered / reduced-motion devices
-- About, "Where the Energy Lives" venues, interactive 3D-tilt service cards
+- Hero: a live canvas vortex ring that follows the pointer, pauses off-screen, drops to a lighter version on slow devices, and shows one still frame for reduced motion
+- About, "Where the energy lives" venues, services as a 3D record cover flow (drag, arrow keys or chips; the front record flips to what's included)
 - Genre selector that re-lights the section per genre (Afrobeats, Amapiano, Hip-Hop, R&B, Afro-House, Dancehall, Reggae, International, Top 40, Old School, Custom)
 - Horizontal-scroll gallery with keyboard-navigable fullscreen lightbox (placeholder frames until approved media is supplied)
 - Scroll-driven featured experience ending on "Your Event. Your Crowd. Your Moment."

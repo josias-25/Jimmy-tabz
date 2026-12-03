@@ -14,13 +14,13 @@ export default function Genres() {
   return (
     <section
       id="music"
-      className="relative overflow-hidden py-24 transition-colors duration-700 sm:py-32"
-      style={{ background: `radial-gradient(ellipse at 50% 0%, ${active.glow}, transparent 60%), #0b0b0e` }}
+      className="frame relative py-24 sm:py-32"
+      style={{ background: `radial-gradient(ellipse at 50% 0%, ${active.glow}, transparent 60%), #050506` }}
     >
       <div className="mx-auto max-w-6xl px-6">
         <SectionHeading
           kicker="Music & Style"
-          title="Pick a Sound. Feel the Room Change."
+          title="Pick a sound. Feel the room change."
           intro="Select a genre to see how the lighting shifts — the same way DJ Jimmy Tabz shifts the energy of a room in real time."
         />
 
@@ -69,7 +69,7 @@ export default function Genres() {
         >
           <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
             <div className="max-w-md text-center md:text-left">
-              <h3 className="font-display text-3xl tracking-wide" style={{ color: active.color }}>
+              <h3 className="font-semibold tracking-[-0.02em] text-3xl" style={{ color: active.color }}>
                 {active.name}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-zinc-300">{active.blurb}</p>

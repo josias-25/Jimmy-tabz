@@ -16,32 +16,17 @@ export default function SectionHeading({
   return (
     <div className="mx-auto mb-14 max-w-3xl text-center">
       <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT}
-        transition={{ duration: DURATION.base }}
-        className="mb-4 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.4em] text-rose-500"
+        transition={{ duration: DURATION.base, ease: EASE }}
+        className="mb-5 inline-flex items-center gap-2 rounded-lg bg-[rgba(150,150,150,0.18)] px-3 py-1.5 text-[13px] text-white/80 backdrop-blur-[14px]"
       >
-        <motion.span
-          className="h-px w-8 origin-right bg-rose-500/70"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={VIEWPORT}
-          transition={{ duration: DURATION.slow, ease: EASE, delay: 0.1 }}
-          aria-hidden
-        />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a4c]" aria-hidden />
         {kicker}
-        <motion.span
-          className="h-px w-8 origin-left bg-rose-500/70"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={VIEWPORT}
-          transition={{ duration: DURATION.slow, ease: EASE, delay: 0.1 }}
-          aria-hidden
-        />
       </motion.p>
-      <h2 className="font-display text-4xl tracking-wide text-white [text-wrap:balance] sm:text-5xl">
-        <SplitWords text={title} delay={0.05} />
+      <h2 className="text-[clamp(2.1rem,5vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em] [text-wrap:balance]">
+        <SplitWords text={title} delay={0.05} wordClassName="text-verra" />
       </h2>
       {intro && (
         <motion.p
@@ -49,7 +34,7 @@ export default function SectionHeading({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT}
           transition={{ duration: DURATION.base, ease: EASE, delay: 0.25 }}
-          className="mx-auto mt-5 max-w-2xl text-zinc-400 [text-wrap:pretty]"
+          className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-white/60 [text-wrap:pretty]"
         >
           {intro}
         </motion.p>

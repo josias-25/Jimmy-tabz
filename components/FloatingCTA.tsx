@@ -43,7 +43,7 @@ export default function FloatingCTA() {
             <a href="#booking" className="btn btn-primary btn-lg btn-attn">
               <span className="flex h-4 items-end gap-[2px]" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <span key={i} className="eq-bar w-[3px] rounded-sm bg-white" style={{ height: "100%", animationDelay: `${i * 140}ms` }} />
+                  <span key={i} className="eq-bar w-[3px] rounded-sm bg-[#0b0b0c]" style={{ height: "100%", animationDelay: `${i * 140}ms` }} />
                 ))}
               </span>
               Book DJ Jimmy Tabz

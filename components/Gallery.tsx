@@ -49,11 +49,11 @@ export default function Gallery() {
   }, [lightbox]);
 
   return (
-    <section id="gallery" className="section-tint relative py-24 sm:py-32">
+    <section id="gallery" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           kicker="Gallery"
-          title="Moments From the Floor"
+          title="Moments from the floor"
           intro="Crowds, booths, lights and celebrations. These frames are placeholders — they'll be replaced with approved photos and clips supplied by DJ Jimmy Tabz."
         />
         {/* strip controls: arrows for mouse and keyboard users, plus a track
@@ -114,7 +114,7 @@ export default function Gallery() {
                 View
               </span>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 text-left">
-                <p className="font-display text-lg tracking-wide text-white">{item.label}</p>
+                <p className="font-semibold tracking-[-0.02em] text-lg text-white">{item.label}</p>
                 <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-zinc-400">Placeholder — approved media pending</p>
               </div>
             </button>
@@ -154,7 +154,7 @@ export default function Gallery() {
               className={`relative flex aspect-[3/4] max-h-[82vh] w-full max-w-lg flex-col items-center justify-center rounded-2xl border border-zinc-700 bg-gradient-to-br ${GALLERY_ITEMS[lightbox].hue}`}
             >
               <span className="text-8xl" aria-hidden>{GALLERY_ITEMS[lightbox].icon}</span>
-              <p className="font-display mt-6 text-2xl tracking-wide text-white">{GALLERY_ITEMS[lightbox].label}</p>
+              <p className="font-semibold tracking-[-0.02em] mt-6 text-2xl text-white">{GALLERY_ITEMS[lightbox].label}</p>
               <p className="mt-2 px-8 text-center text-xs text-zinc-300">
                 Placeholder frame — approved photos and videos from {SITE.instagramHandle} will appear here.
               </p>

@@ -24,6 +24,17 @@ function useActiveSection() {
   return active;
 }
 
+/** Record mark: a disc with its centre label and a tonearm. */
+function Mark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+      <circle cx="11" cy="13" r="8.5" />
+      <circle cx="11" cy="13" r="2.4" />
+      <path d="M17.5 3.5 21 2M17.5 3.5l-3.2 7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -45,73 +56,83 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const docked = scrolled || open;
+
   return (
+    // At the top the nav sits inside the hero frame (Verra); once the page
+    // scrolls it becomes a full-width frosted bar.
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
-        scrolled || open ? "bg-night/75 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.9)] backdrop-blur-xl" : "bg-transparent"
+      className={`fixed z-50 transition-[top,left,right,background-color,box-shadow,border-radius] duration-500 [transition-timing-function:var(--ease-out)] ${
+        docked
+          ? "inset-x-0 top-0 rounded-none bg-black/70 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          : "inset-x-[5vw] top-[7.2vh] rounded-t-[18px] bg-transparent max-md:inset-x-[10px] max-md:top-[10px]"
       }`}
     >
       <nav
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 transition-[padding] duration-500 ${
-          scrolled ? "py-2.5" : "py-4"
+        className={`mx-auto flex items-center justify-between gap-4 transition-[padding] duration-500 ${
+          docked ? "max-w-7xl px-5 py-2.5" : "px-6 py-5 max-md:px-4 max-md:py-4"
         }`}
         aria-label="Main navigation"
       >
-        <a href="#home" className="group font-display text-xl tracking-widest text-white">
-          DJ&nbsp;<span className="text-rose-500 transition-colors group-hover:text-rose-400">JIMMY</span>&nbsp;TABZ
+        <a href="#home" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80">
+          <Mark />
+          <span className="text-[17px] font-medium tracking-[-0.01em]">DJ Jimmy Tabz</span>
         </a>
 
-        {/* frosted pill with a highlight that slides to the current section */}
-        <ul className="hidden items-center rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md xl:flex">
-          {NAV_LINKS.map((l) => {
-            const isActive = active === l.href.slice(1);
-            return (
-              <li key={l.href} className="relative">
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-active"
-                    className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-white/15"
-                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                    aria-hidden
-                  />
-                )}
-                <a
-                  href={l.href}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`relative block rounded-full px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors xl:px-4 ${
-                    isActive ? "text-white" : "text-zinc-400 hover:text-white"
-                  }`}
-                >
-                  {l.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="flex items-center gap-3">
-          <SoundToggle />
-          <a href="#booking" className="btn btn-primary btn-sm btn-attn hidden sm:inline-flex">
-            Book Now
-          </a>
-          <button
-            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-white/5 xl:hidden"
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            <span className={`h-0.5 w-6 bg-white transition-transform duration-300 ${open ? "translate-y-2 rotate-45" : ""}`} />
-            <span className={`h-0.5 w-6 bg-white transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
-            <span className={`h-0.5 w-6 bg-white transition-transform duration-300 ${open ? "-translate-y-2 -rotate-45" : ""}`} />
-          </button>
+        <div className="flex items-center gap-1">
+          {/* frosted pill with a highlight that slides to the current section */}
+          <ul className="hidden h-9 items-center rounded-lg bg-[rgba(150,150,150,0.22)] p-1 backdrop-blur-[14px] xl:flex">
+            {NAV_LINKS.map((l) => {
+              const isActive = active === l.href.slice(1);
+              return (
+                <li key={l.href} className="relative h-full">
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="absolute inset-0 rounded-md bg-white/15"
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                      aria-hidden
+                    />
+                  )}
+                  <a
+                    href={l.href}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`relative flex h-full items-center rounded-md px-3 text-[13.5px] transition-colors ${
+                      isActive ? "text-white" : "text-white/70 hover:text-white"
+                    }`}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="ml-1 flex items-center gap-2">
+            <SoundToggle />
+            <a href="#booking" className="btn btn-primary btn-sm btn-attn hidden sm:inline-flex">
+              Book now
+            </a>
+            <button
+              className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-lg bg-[rgba(150,150,150,0.22)] backdrop-blur-[14px] transition-colors hover:bg-[rgba(150,150,150,0.34)] xl:hidden"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              <span className={`h-[1.5px] w-4 bg-white transition-transform duration-300 ${open ? "translate-y-[6.5px] rotate-45" : ""}`} />
+              <span className={`h-[1.5px] w-4 bg-white transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
+              <span className={`h-[1.5px] w-4 bg-white transition-transform duration-300 ${open ? "-translate-y-[6.5px] -rotate-45" : ""}`} />
+            </button>
+          </div>
         </div>
       </nav>
 
       {/* reading progress */}
       <motion.div
         style={{ scaleX: progress }}
-        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-rose-500 via-fuchsia-500 to-cyan-400"
+        className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#b01e50] via-[#ff3850] to-[#ff7a4c] transition-opacity ${
+          docked ? "opacity-100" : "opacity-0"
+        }`}
         aria-hidden
       />
 
@@ -137,25 +158,25 @@ export default function Navbar() {
                       href={l.href}
                       onClick={() => setOpen(false)}
                       aria-current={isActive ? "true" : undefined}
-                      className={`flex items-center justify-between border-b border-white/5 py-3.5 text-sm uppercase tracking-[0.18em] transition-colors ${
-                        isActive ? "text-white" : "text-zinc-400 hover:text-white"
+                      className={`flex items-center justify-between border-b border-white/[0.06] py-3.5 text-[17px] transition-colors ${
+                        isActive ? "text-white" : "text-white/60 hover:text-white"
                       }`}
                     >
                       {l.label}
-                      {isActive && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden />}
+                      {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a4c]" aria-hidden />}
                     </a>
                   </motion.li>
                 );
               })}
             </motion.ul>
-            <div className="grid grid-cols-2 gap-3 px-6 pb-6 pt-5">
+            <div className="grid grid-cols-2 gap-2.5 px-6 pb-6 pt-5">
               <a href="#booking" onClick={() => setOpen(false)} className="btn btn-primary btn-md">
-                Book Now
+                Book now
               </a>
               <a href={`tel:${SITE.phone}`} className="btn btn-ghost btn-md">
                 Call
               </a>
-              <p className="col-span-2 text-center text-xs text-zinc-500">{SITE.phoneDisplay}</p>
+              <p className="col-span-2 text-center text-xs text-white/45">{SITE.phoneDisplay}</p>
             </div>
           </motion.div>
         )}

@@ -3,13 +3,18 @@ import { SITE, SERVICE_AREAS } from "@/lib/site";
 
 export default function Footer() {
   return (
-    <footer id="contact" className="border-t border-zinc-800/70 bg-black">
+    <footer id="contact" className="frame mb-3">
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-16 md:pb-16">
         <div className="grid gap-12 md:grid-cols-4">
           {/* brand */}
           <div className="md:col-span-2">
-            <p className="font-display text-2xl tracking-widest text-white">
-              DJ <span className="text-rose-500">JIMMY</span> TABZ
+            <p className="flex items-center gap-2.5 text-xl font-medium tracking-[-0.01em] text-white">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+                <circle cx="11" cy="13" r="8.5" />
+                <circle cx="11" cy="13" r="2.4" />
+                <path d="M17.5 3.5 21 2M17.5 3.5l-3.2 7" strokeLinecap="round" />
+              </svg>
+              DJ Jimmy Tabz
             </p>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
               Professional DJ for weddings, nightclubs, concerts, graduations, birthdays, corporate and community
@@ -20,7 +25,7 @@ export default function Footer() {
               href={SITE.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm text-zinc-300 transition hover:text-fuchsia-400"
+              className="mt-6 inline-flex items-center gap-2 text-sm text-zinc-300 transition-colors hover:text-[#ffb48c]"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <rect x="2" y="2" width="20" height="20" rx="5" />

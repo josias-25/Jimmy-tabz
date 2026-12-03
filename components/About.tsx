@@ -24,10 +24,10 @@ export default function About() {
   const backB = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-30, 30]);
 
   return (
-    <section id="about" className="relative py-24 sm:py-32">
+    <section id="about" className="frame relative py-24 sm:py-32">
       <div className="pointer-events-none absolute left-0 top-1/4 h-96 w-96 rounded-full bg-violet-800/10 blur-[120px]" aria-hidden />
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading kicker="About" title="More Than Music — It's an Experience" />
+        <SectionHeading kicker="About" title="More than music — it's an experience" />
 
         <div className="grid items-center gap-14 lg:grid-cols-2">
           {/* layered visual collage placeholder — swap for approved portrait/video */}
@@ -50,7 +50,7 @@ export default function About() {
               >
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.25),transparent_55%),radial-gradient(circle_at_75%_80%,rgba(225,29,72,0.25),transparent_55%)]" aria-hidden />
                 <span className="text-7xl" aria-hidden>🎧</span>
-                <p className="font-display mt-6 text-2xl tracking-widest text-white">JIMMY TABURA</p>
+                <p className="font-semibold tracking-[-0.02em] mt-6 text-2xl text-white">JIMMY TABURA</p>
                 <p className="mt-1 text-xs uppercase tracking-[0.35em] text-zinc-500">a.k.a. DJ Jimmy Tabz</p>
                 <p className="absolute bottom-4 px-6 text-center text-[10px] text-zinc-600">
                   Replace with an approved portrait or performance clip
