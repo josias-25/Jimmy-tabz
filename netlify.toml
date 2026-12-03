@@ -1,0 +1,9 @@
+# Netlify (free plan) — detects Next.js and runs the booking form's API route
+# as a serverless function. Email settings go in Site configuration →
+# Environment variables, never in this file (see .env.example).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"

@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { bookingText, notifyBooking, type BookingRequest } from "@/lib/notify";
+import { SITE } from "@/lib/site";
 
 /**
  * Booking request endpoint.
  *
  * Spam protection: honeypot field + light per-IP rate limiting.
- * Delivery: if RESEND_API_KEY and BOOKING_EMAIL env vars are set, the
- * request is emailed via Resend's REST API. Otherwise it is logged so the
- * endpoint still works in development and the client gets a clean success.
+ * Delivery: see lib/notify.ts — an email to Jimmy (required on the live
+ * site) plus an optional phone push. If the email can't go out, the customer
+ * is told so and given the phone number; in development, without email
+ * settings, the request is printed to the terminal instead.
  */
 
 const bookingSchema = z.object({
@@ -77,63 +80,24 @@ export async function POST(req: Request) {
   }
 
   const genres = Array.isArray(data.genres) ? data.genres.join(", ") : data.genres ?? "";
+  const booking: BookingRequest = { ...data, genres };
 
-  const summary = [
-    `New booking request — DJ Jimmy Tabz`,
-    ``,
-    `Name: ${data.name}`,
-    `Email: ${data.email}`,
-    `Phone: ${data.phone}`,
-    `Event type: ${data.eventType}`,
-    `Date: ${data.date}`,
-    `Time: ${data.startTime} – ${data.endTime}`,
-    `Venue: ${data.venue || "—"}`,
-    `Location: ${data.location}`,
-    `Guests: ${data.guests || "—"}`,
-    `Genres: ${genres || "—"}`,
-    `Equipment: ${data.equipment || "—"}`,
-    `Budget: ${data.budget || "—"}`,
-    ``,
-    `Details:`,
-    data.details || "—",
-  ].join("\n");
+  const result = await notifyBooking(booking);
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.BOOKING_EMAIL;
-
-  if (apiKey && to) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: process.env.BOOKING_FROM ?? "bookings@djjimmytabz.com",
-          to: [to],
-          reply_to: data.email,
-          subject: `Booking request: ${data.eventType} on ${data.date} — ${data.name}`,
-          text: summary,
-        }),
-      });
-      if (!res.ok) {
-        console.error("Resend error:", await res.text());
-        return NextResponse.json(
-          { error: "We couldn't send your request right now. Please try again or call directly." },
-          { status: 502 }
-        );
-      }
-    } catch (err) {
-      console.error("Booking email failed:", err);
-      return NextResponse.json(
-        { error: "We couldn't send your request right now. Please try again or call directly." },
-        { status: 502 }
-      );
+  if (!result.emailed) {
+    // In development, without email settings, print the request so it can be checked.
+    if (result.reason === "email-not-configured" && process.env.NODE_ENV !== "production") {
+      console.log(bookingText(booking));
+      return NextResponse.json({ ok: true });
     }
-  } else {
-    // Email service not configured — log so requests aren't lost in dev.
-    console.log(summary);
+    // On the live site the customer must never see "sent" for a request Jimmy won't get.
+    console.error("Booking notification failed:", result.reason);
+    return NextResponse.json(
+      {
+        error: `We couldn't send your request right now. Please call or text ${SITE.phoneDisplay} and we'll get you booked.`,
+      },
+      { status: 503 }
+    );
   }
 
   return NextResponse.json({ ok: true });

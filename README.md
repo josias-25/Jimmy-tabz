@@ -36,17 +36,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Booking Email Delivery
+## Booking Notifications
 
-Set these environment variables (e.g. in `.env.local` or your host's dashboard) to deliver booking requests by email via [Resend](https://resend.com):
+Every booking request is emailed to Jimmy through [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). The email lists every field, has "Call" and "Email back" buttons, and hitting Reply answers the customer. An optional push alert can also go to Jimmy's phone through the free [ntfy](https://ntfy.sh) app. See `lib/notify.ts` and `.env.example`.
 
-```bash
-RESEND_API_KEY=re_xxx
-BOOKING_EMAIL=bookings@example.com   # where requests are sent
-BOOKING_FROM=bookings@yourdomain.com # verified sender (optional)
-```
+| Variable | Required | What it is |
+| --- | --- | --- |
+| `RESEND_API_KEY` | yes | Resend → API Keys → Create (sending access) |
+| `BOOKING_EMAIL` | yes | Where requests go. Without your own domain, it must be the address the Resend account was opened with |
+| `BOOKING_FROM` | no | Leave empty until a domain is verified in Resend, then e.g. `DJ Jimmy Tabz <bookings@yourdomain.com>` |
+| `NTFY_TOPIC` | no | A long random topic name Jimmy subscribes to in the ntfy app. The alert holds only event type, date and town |
 
-Without these variables the API validates and logs requests (development mode).
+If the email can't be sent on the live site (missing settings, or Resend refuses), the customer sees an error with the phone number. They never see "sent" for a request Jimmy won't get. In development without settings, requests are printed to the terminal.
 
 ## Content To Replace Before Launch
 
@@ -55,6 +56,11 @@ Without these variables the API validates and logs requests (development mode).
 - **Domain**: update `SITE.url` in `lib/site.ts` to the production domain.
 - **Music previews**: embed only licensed mixes or authorized SoundCloud embeds.
 
-## Deployment
+## Deployment (free, on Netlify)
 
-Any Next.js-compatible host (Vercel recommended): connect the repo, set the env vars above, deploy.
+Netlify's free plan allows commercial sites and runs the booking API route as a serverless function. `netlify.toml` already holds the build settings.
+
+1. Sign in at [netlify.com](https://app.netlify.com) with GitHub → **Add new site → Import an existing project** → pick this repository and the branch to publish → **Deploy**.
+2. **Site configuration → Environment variables**: add `RESEND_API_KEY`, `BOOKING_EMAIL` (and optionally `NTFY_TOPIC`), then **Deploys → Trigger deploy**.
+3. Send a test request through the form on the live site and check that the email arrives (look in spam the first time and mark it "not spam").
+4. Later, with a domain: add it under **Domain management**, verify it in Resend, set `BOOKING_FROM`, and update `SITE.url` in `lib/site.ts`.
