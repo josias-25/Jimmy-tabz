@@ -212,14 +212,45 @@ export const TESTIMONIAL_PLACEHOLDERS = [
   },
 ];
 
-export const GALLERY_ITEMS = [
+/** Approved photos supplied by DJ Jimmy Tabz (public/images/photos). */
+export type Photo = { base: string; widths: number[]; w: number; h: number; alt: string };
+
+const photo = (base: string, widths: number[], w: number, h: number, alt: string): Photo => ({ base, widths, w, h, alt });
+
+export const PHOTOS = {
+  liveDecks: photo(
+    "/images/photos/jimmy-live-decks",
+    [640, 1080],
+    1080,
+    1620,
+    "DJ Jimmy Tabz mixing on a DJ controller under red and blue club lights"
+  ),
+  portrait: photo(
+    "/images/photos/jimmy-portrait-bw",
+    [640, 1066],
+    1066,
+    1600,
+    "Black-and-white portrait of DJ Jimmy Tabz in a white cap and sunglasses"
+  ),
+  backstage: photo(
+    "/images/photos/jimmy-backstage",
+    [640, 1200],
+    1200,
+    1468,
+    "DJ Jimmy Tabz backstage with a friend, both smiling for the camera"
+  ),
+};
+
+export type GalleryItem = { label: string; caption?: string; photo?: Photo; hue?: string; icon?: string };
+
+// Real photos lead; the remaining frames wait for approved media.
+export const GALLERY_ITEMS: GalleryItem[] = [
+  { label: "Behind the decks", caption: "Live set", photo: PHOTOS.liveDecks },
+  { label: "Portrait", caption: "Studio session", photo: PHOTOS.portrait },
+  { label: "Backstage", caption: "Between sets", photo: PHOTOS.backstage },
   { label: "Live Crowd Reactions", hue: "from-rose-600/70 to-purple-900/80", icon: "🙌" },
-  { label: "DJ Booth Moments", hue: "from-purple-700/70 to-slate-900/80", icon: "🎧" },
-  { label: "Club Performances", hue: "from-cyan-600/60 to-slate-950/80", icon: "🪩" },
   { label: "Weddings", hue: "from-amber-500/50 to-rose-900/80", icon: "💍" },
   { label: "Birthday Celebrations", hue: "from-pink-600/60 to-purple-950/80", icon: "🎂" },
   { label: "Graduation Parties", hue: "from-emerald-600/60 to-slate-950/80", icon: "🎓" },
   { label: "Concert Appearances", hue: "from-red-700/60 to-black/80", icon: "🎤" },
-  { label: "Behind the Scenes", hue: "from-slate-500/50 to-slate-950/90", icon: "🎚️" },
-  { label: "Promotional Posters", hue: "from-violet-600/60 to-black/80", icon: "🗓️" },
 ];

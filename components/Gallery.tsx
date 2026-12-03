@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motio
 import SectionHeading from "./SectionHeading";
 import { Reveal, RevealGroup, RevealItem } from "./motion/Reveal";
 import { GALLERY_ITEMS, SITE } from "@/lib/site";
+import Picture from "./Picture";
 
 export default function Gallery() {
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -48,13 +49,15 @@ export default function Gallery() {
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox]);
 
+  const current = lightbox === null ? null : GALLERY_ITEMS[lightbox];
+
   return (
     <section id="gallery" className="frame relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           kicker="Gallery"
           title="Moments from the floor"
-          intro="Crowds, booths, lights and celebrations. These frames are placeholders — they'll be replaced with approved photos and clips supplied by DJ Jimmy Tabz."
+          intro="Behind the decks, between sets and on the floor. More photos and clips from weddings, birthdays and club nights are on the way."
         />
         {/* strip controls: arrows for mouse and keyboard users, plus a track
             that shows how far through the strip you are */}
@@ -95,15 +98,27 @@ export default function Gallery() {
             <button
               onClick={() => setLightbox(i)}
               aria-label={`Open ${item.label} in fullscreen`}
-              className={`card-hover group relative block aspect-[3/4] w-64 overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br ${item.hue} sm:w-72`}
+              className={`card-hover group relative block aspect-[3/4] w-64 overflow-hidden rounded-2xl border border-zinc-800 sm:w-72 ${
+                item.photo ? "bg-panel" : `bg-gradient-to-br ${item.hue}`
+              }`}
             >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.08),transparent_60%)]" aria-hidden />
-              <span
-                className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-80 transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:scale-125"
-                aria-hidden
-              >
-                {item.icon}
-              </span>
+              {item.photo ? (
+                <Picture
+                  photo={item.photo}
+                  sizes="(min-width: 640px) 288px, 256px"
+                  className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:scale-[1.05]"
+                />
+              ) : (
+                <>
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.08),transparent_60%)]" aria-hidden />
+                  <span
+                    className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 text-6xl opacity-80 transition-transform duration-700 [transition-timing-function:var(--ease-out)] group-hover:scale-125"
+                    aria-hidden
+                  >
+                    {item.icon}
+                  </span>
+                </>
+              )}
               <span
                 className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white opacity-0 backdrop-blur transition-[opacity,transform] duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                 aria-hidden
@@ -113,9 +128,11 @@ export default function Gallery() {
                 </svg>
                 View
               </span>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 text-left">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 pt-12 text-left">
                 <p className="font-semibold tracking-[-0.02em] text-lg text-white">{item.label}</p>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-zinc-400">Placeholder — approved media pending</p>
+                <p className="mt-1 text-[10px] uppercase tracking-[0.25em] text-zinc-400">
+                  {item.photo ? item.caption : "Photos coming soon"}
+                </p>
               </div>
             </button>
           </RevealItem>
@@ -135,7 +152,7 @@ export default function Gallery() {
 
       {/* lightbox */}
       <AnimatePresence>
-        {lightbox !== null && (
+        {current && lightbox !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -144,20 +161,33 @@ export default function Gallery() {
             onClick={() => setLightbox(null)}
             role="dialog"
             aria-modal="true"
-            aria-label={`${GALLERY_ITEMS[lightbox].label} — fullscreen view`}
+            aria-label={`${current.label} — fullscreen view`}
           >
             <motion.div
               initial={{ scale: 0.92, y: 12 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94 }}
               onClick={(e) => e.stopPropagation()}
-              className={`relative flex aspect-[3/4] max-h-[82vh] w-full max-w-lg flex-col items-center justify-center rounded-2xl border border-zinc-700 bg-gradient-to-br ${GALLERY_ITEMS[lightbox].hue}`}
+              className={`relative flex max-h-[86vh] w-full max-w-lg flex-col items-center justify-center overflow-hidden rounded-2xl border border-zinc-700 ${
+                current.photo ? "bg-black" : `aspect-[3/4] bg-gradient-to-br ${current.hue}`
+              }`}
             >
-              <span className="text-8xl" aria-hidden>{GALLERY_ITEMS[lightbox].icon}</span>
-              <p className="font-semibold tracking-[-0.02em] mt-6 text-2xl text-white">{GALLERY_ITEMS[lightbox].label}</p>
-              <p className="mt-2 px-8 text-center text-xs text-zinc-300">
-                Placeholder frame — approved photos and videos from {SITE.instagramHandle} will appear here.
-              </p>
+              {current.photo ? (
+                <Picture
+                  photo={current.photo}
+                  sizes="(min-width: 560px) 512px, 92vw"
+                  priority
+                  className="max-h-[86vh] w-full object-contain"
+                />
+              ) : (
+                <>
+                  <span className="text-8xl" aria-hidden>{current.icon}</span>
+                  <p className="font-semibold tracking-[-0.02em] mt-6 text-2xl text-white">{current.label}</p>
+                  <p className="mt-2 px-8 text-center text-xs text-zinc-300">
+                    Photos from {current.label.toLowerCase()} are coming soon. Follow {SITE.instagramHandle} in the meantime.
+                  </p>
+                </>
+              )}
               <button
                 onClick={() => setLightbox(null)}
                 aria-label="Close fullscreen view"

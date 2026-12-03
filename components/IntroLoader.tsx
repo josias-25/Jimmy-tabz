@@ -4,19 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { markIntroDone } from "@/lib/motion";
+import { sound, useSound } from "@/lib/sound";
 import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
 
 /**
  * Opening sequence: DJ Jimmy Tabz's branded gold logo animation plays
  * full-screen, then hands off to the hero. The clip fades to black on its
- * own, so the transition is seamless. Always skippable and silent — the
- * source video has no audio track.
+ * own, so the transition is seamless. Always skippable. The commercial
+ * sting (lib/sound.ts) plays with it where the browser allows sound;
+ * otherwise a "Tap for sound" chip offers it.
  */
 export default function IntroLoader() {
   const [show, setShow] = useState(true);
   const reduced = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
+  const { blocked, playing } = useSound();
+  const skipped = useRef(false);
 
   useEffect(() => {
     if (reduced) {
@@ -31,7 +35,10 @@ export default function IntroLoader() {
   useEffect(() => {
     document.documentElement.style.overflow = show ? "hidden" : "";
     // Start the hero's entrance while the overlay fades, so they cross over.
-    if (!show) markIntroDone();
+    if (!show) {
+      markIntroDone();
+      sound.endIntro(skipped.current);
+    }
     return () => {
       document.documentElement.style.overflow = "";
     };
@@ -40,10 +47,23 @@ export default function IntroLoader() {
   // Drive the progress bar from the video's own clock.
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
+    // While the overlay fades out the video is still mounted: leave it be.
+    if (!v || !show) return;
     const onTime = () => setProgress(Math.min(1, v.currentTime / BRAND_VIDEO.duration));
+    // The sting follows the video's own clock.
+    let begun = false;
+    const onPlaying = () => {
+      if (begun) return;
+      begun = true;
+      sound.beginIntro(() => v.currentTime);
+    };
     v.addEventListener("timeupdate", onTime);
-    return () => v.removeEventListener("timeupdate", onTime);
+    v.addEventListener("playing", onPlaying);
+    if (!v.paused && v.currentTime > 0) onPlaying();
+    return () => {
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("playing", onPlaying);
+    };
   }, [show]);
 
   return (
@@ -69,8 +89,35 @@ export default function IntroLoader() {
             aria-hidden
           />
 
+          <AnimatePresence>
+            {blocked && !playing && (
+              <motion.button
+                type="button"
+                data-sound-control
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ delay: 0.4 }}
+                onClick={() => sound.enableDuringIntro()}
+                className="absolute bottom-8 left-8 flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2 text-xs uppercase tracking-widest text-white backdrop-blur transition hover:border-[#ff8f62]"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                </svg>
+                Tap for sound
+              </motion.button>
+            )}
+          </AnimatePresence>
+
           <button
-            onClick={() => setShow(false)}
+            type="button"
+            data-sound-control
+            onClick={() => {
+              skipped.current = true;
+              sound.skipIntro();
+              setShow(false);
+            }}
             className="absolute bottom-8 right-8 rounded-full border border-zinc-700 bg-black/50 px-5 py-2 text-xs uppercase tracking-widest text-zinc-300 backdrop-blur transition hover:border-rose-500 hover:text-white"
           >
             Skip Intro

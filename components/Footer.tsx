@@ -50,13 +50,6 @@ export default function Footer() {
                   📅 Request availability online
                 </a>
               </li>
-              <li className="pt-2 text-zinc-500">
-                As performed at{" "}
-                <a href={SITE.auraUrl} target="_blank" rel="noopener noreferrer" className="link-draw text-zinc-400 transition-colors hover:text-rose-400">
-                  AURA Maine
-                </a>{" "}
-                and New Bujabelle, Portland.
-              </li>
             </ul>
           </div>
 

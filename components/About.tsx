@@ -5,7 +5,8 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import SectionHeading from "./SectionHeading";
 import { Reveal, RevealGroup, RevealItem } from "./motion/Reveal";
 import { usePrefersReducedMotion } from "@/lib/hooks";
-import { SITE } from "@/lib/site";
+import { PHOTOS, SITE } from "@/lib/site";
+import Picture from "./Picture";
 
 const STRENGTHS = [
   "Crowd-first set building",
@@ -17,8 +18,8 @@ const STRENGTHS = [
 export default function About() {
   const collage = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  // The two back panels drift at different speeds as the section scrolls,
-  // giving the portrait frame a little depth.
+  // The back panel and the portrait drift at different speeds as the section
+  // scrolls, giving the collage a little depth.
   const { scrollYProgress } = useScroll({ target: collage, offset: ["start end", "end start"] });
   const backA = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [40, -40]);
   const backB = useTransform(scrollYProgress, [0, 1], reduced ? [0, 0] : [-30, 30]);
@@ -30,32 +31,31 @@ export default function About() {
         <SectionHeading kicker="About" title="More than music — it's an experience" />
 
         <div className="grid items-center gap-14 lg:grid-cols-2">
-          {/* layered visual collage placeholder — swap for approved portrait/video */}
-          <Reveal y={40} className="mx-auto w-full max-w-md">
+          {/* photo collage: the live shot, with the portrait overlapping it */}
+          <Reveal y={40} className="mx-auto w-full max-w-md max-lg:pb-10">
             <div ref={collage} className="relative aspect-[4/5] w-full">
               <motion.div
                 style={{ y: backA, rotate: -3 }}
-                className="absolute inset-0 rounded-2xl border border-violet-700/40 bg-gradient-to-br from-violet-900/30 to-charcoal"
+                className="absolute inset-0 rounded-2xl border border-rose-700/35 bg-gradient-to-br from-rose-900/25 to-charcoal"
                 aria-hidden
               />
-              <motion.div
-                style={{ y: backB, rotate: 2 }}
-                className="absolute inset-0 rounded-2xl border border-rose-700/40 bg-gradient-to-tr from-rose-900/25 to-charcoal"
-                aria-hidden
-              />
-              <div
-                className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-zinc-800 bg-panel"
-                role="img"
-                aria-label="Portrait placeholder for DJ Jimmy Tabz behind the decks — replace with an approved photo"
-              >
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.25),transparent_55%),radial-gradient(circle_at_75%_80%,rgba(225,29,72,0.25),transparent_55%)]" aria-hidden />
-                <span className="text-7xl" aria-hidden>🎧</span>
-                <p className="font-semibold tracking-[-0.02em] mt-6 text-2xl text-white">JIMMY TABURA</p>
-                <p className="mt-1 text-xs uppercase tracking-[0.35em] text-zinc-500">a.k.a. DJ Jimmy Tabz</p>
-                <p className="absolute bottom-4 px-6 text-center text-[10px] text-zinc-600">
-                  Replace with an approved portrait or performance clip
+              <div className="relative h-full w-full overflow-hidden rounded-2xl border border-white/10 bg-panel">
+                <Picture
+                  photo={PHOTOS.liveDecks}
+                  sizes="(min-width: 1024px) 448px, 90vw"
+                  className="h-full w-full object-cover object-[50%_30%]"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
+                <p className="absolute bottom-4 left-5 text-[11px] font-medium uppercase tracking-[0.22em] text-white/75">
+                  Jimmy Tabura · live
                 </p>
               </div>
+              <motion.div
+                style={{ y: backB, rotate: 3 }}
+                className="absolute -bottom-10 -right-4 w-[38%] overflow-hidden rounded-xl border border-white/15 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)] sm:-right-10"
+              >
+                <Picture photo={PHOTOS.portrait} sizes="180px" className="aspect-[2/3] w-full object-cover" />
+              </motion.div>
             </div>
           </Reveal>
 
