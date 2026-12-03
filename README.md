@@ -19,7 +19,7 @@ Premium, fully responsive portfolio and booking site for **DJ Jimmy Tabz** (Jimm
 | Services | `/services` | Services as a 3D record cover flow (drag, arrow keys or chips; the front record flips to what's included) |
 | Music | `/music` | Genre selector that re-lights the section per genre, genre ticker |
 | Gallery | `/gallery` | Photo strip with a keyboard-navigable full-screen view |
-| Events | `/events` | Performance highlights and the animated New England coverage map |
+| Events | `/events` | Performance highlights and a Google Map of the Portland → Boston route (optional key: `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, see `.env.example`) |
 | Booking | `/booking` | Booking form (`/api/booking`) and FAQ |
 | Privacy, Terms | `/privacy`, `/terms` | Policies |
 

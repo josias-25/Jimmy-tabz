@@ -48,7 +48,8 @@ export default function PrivacyPage() {
             <h2 className="mb-2 text-lg font-semibold text-white">Cookies & Analytics</h2>
             <p>
               This website does not use advertising cookies. Basic, privacy-respecting analytics may be used to
-              understand site performance.
+              understand site performance. The Events page shows an embedded Google Map, which is loaded from
+              Google and covered by Google&apos;s own privacy policy.
             </p>
           </section>
         </RevealItem>
