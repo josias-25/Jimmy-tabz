@@ -6,17 +6,8 @@ import { Reveal } from "./motion/Reveal";
 import { EASE, VIEWPORT, fadeUp, stagger } from "@/lib/motion";
 import { SERVICE_AREAS } from "@/lib/site";
 import Link from "next/link";
+import RouteMap, { MAP_LINK } from "./RouteMap";
 
-/**
- * Google Map of the Portland, ME → Boston, MA route (cities only — no
- * private address). With NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY set (a free Maps
- * Embed API key) it uses Google's official embed; without one, Google's
- * keyless embed.
- */
-const MAP_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
-const MAP_SRC = MAP_KEY
-  ? `https://www.google.com/maps/embed/v1/directions?key=${MAP_KEY}&origin=Portland,+ME&destination=Boston,+MA&mode=driving`
-  : "https://maps.google.com/maps?saddr=Portland,+ME&daddr=Boston,+MA&output=embed";
 export default function Coverage() {
   return (
     <section id="coverage" className="frame relative py-24 sm:py-32">
@@ -35,20 +26,7 @@ export default function Coverage() {
             transition={{ duration: 0.8, ease: EASE }}
             className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-panel"
           >
-            <div className="relative aspect-[4/3.4] w-full">
-              <p className="absolute inset-0 grid place-items-center text-sm text-white/35" aria-hidden>
-                Loading map…
-              </p>
-              <iframe
-                title="Google Map: driving route from Portland, Maine to Boston, Massachusetts"
-                src={MAP_SRC}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-                // Google's light map, turned dark to sit with the site.
-                className="absolute inset-0 h-full w-full border-0 [filter:invert(0.9)_hue-rotate(180deg)_saturate(0.9)_contrast(0.92)]"
-              />
-            </div>
+            <RouteMap />
             <div className="flex flex-col gap-2 border-t border-white/10 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
               <span className="flex flex-wrap items-center gap-2 text-white/75">
                 <span className="h-2 w-2 rounded-full bg-[#ff5a3c]" aria-hidden />
@@ -58,7 +36,7 @@ export default function Coverage() {
                 Boston, MA
               </span>
               <a
-                href="https://www.google.com/maps/dir/Portland,+ME/Boston,+MA"
+                href={MAP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="link-draw self-start text-[#ffb48c] hover:text-white sm:self-auto"
