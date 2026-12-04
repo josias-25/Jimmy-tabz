@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { NAV_LINKS, SITE } from "@/lib/site";
 import { EASE, stagger } from "@/lib/motion";
 import SoundToggle from "./SoundToggle";
+import { replayIntro } from "./IntroLoader";
 
 /** The nav link for the current page ("/" only matches the homepage). */
 function useActivePage() {
@@ -71,7 +72,13 @@ export default function Navbar() {
         }`}
         aria-label="Main navigation"
       >
-        <Link href="/" aria-label="DJ Jimmy Tabz — home" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80">
+        <Link
+          href="/"
+          onClick={() => replayIntro()}
+          aria-label="DJ Jimmy Tabz — home, plays the intro"
+          title="Play the intro"
+          className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80"
+        >
           <Mark />
           <span className="text-[17px] font-medium tracking-[-0.01em]">DJ Jimmy Tabz</span>
         </Link>

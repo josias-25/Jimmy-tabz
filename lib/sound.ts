@@ -234,6 +234,18 @@ export const sound = {
       rampTo(LEVEL.music, skipped ? 0.8 : 2.5);
     }
   },
+  /**
+   * The intro is about to play again (the visitor clicked the name, so sound
+   * is allowed): stop the music now, so it restarts in time with the clip.
+   */
+  prepareIntroReplay() {
+    install();
+    if (!state.enabled) return;
+    const c = context();
+    if (!c) return;
+    c.resume().then(() => removeGestureListeners()).catch(() => {});
+    if (music) stopAll(0.25);
+  },
   /** Skip button: also counts as the visitor's first gesture. */
   skipIntro() {
     install();

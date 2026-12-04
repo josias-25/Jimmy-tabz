@@ -16,8 +16,16 @@ import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
  * timed to the logo locking in;
  * otherwise a "Tap for sound" chip offers it.
  */
-/** Close to the clip's own 848 px; shrinks to fit narrow or short screens. */
-const PLAYER_WIDTH = "min(100%, 880px, calc((100svh - 150px) * 1.7667))";
+/** Large but not full-screen (the clip is 848 px wide); shrinks to fit narrow or short screens. */
+const PLAYER_WIDTH = "min(100%, 1120px, calc((100svh - 130px) * 1.7667))";
+
+const REPLAY_EVENT = "jt:replay-intro";
+/** Play the intro again from the start (the navbar name calls this). */
+export function replayIntro() {
+  window.dispatchEvent(new Event(REPLAY_EVENT));
+}
+/** A visit to /?intro always plays the intro (also how static copies replay it). */
+const askedInUrl = () => typeof window !== "undefined" && /[?&]intro(=|&|$)/.test(window.location.search);
 
 // Once per browser session: coming back to the homepage doesn't replay it.
 // (Module-level so React's development double-run of effects reads it once.)
@@ -44,16 +52,42 @@ export default function IntroLoader() {
   const [progress, setProgress] = useState(0);
   const { blocked, playing } = useSound();
   const skipped = useRef(false);
+  const [run, setRun] = useState(0); // bumps on each replay, restarting the clip
 
   useEffect(() => {
-    if (reduced || !show || introAlreadySeen()) {
-      setShow(false);
-      return;
+    if (askedInUrl()) {
+      // clean the address, then play on any page, regardless of earlier visits
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+      introAlreadySeen();
+      if (!reduced) {
+        setShow(true);
+        return;
+      }
     }
-    // Safety net: never trap the visitor if the video stalls or fails.
+    if (reduced || !show || introAlreadySeen()) setShow(false);
+  }, [reduced]);
+
+  // Replays: the navbar name (a click, so sound is allowed) brings it back.
+  useEffect(() => {
+    const onReplay = () => {
+      if (reduced) return;
+      skipped.current = false;
+      setProgress(0);
+      sound.prepareIntroReplay();
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      setRun((r) => r + 1);
+      setShow(true);
+    };
+    window.addEventListener(REPLAY_EVENT, onReplay);
+    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
+  }, [reduced]);
+
+  // Safety net: never trap the visitor if the video stalls or fails.
+  useEffect(() => {
+    if (!show) return;
     const failsafe = setTimeout(() => setShow(false), (BRAND_VIDEO.duration + 1.5) * 1000);
     return () => clearTimeout(failsafe);
-  }, [reduced]);
+  }, [show, run]);
 
   useEffect(() => {
     document.documentElement.style.overflow = show ? "hidden" : "";
@@ -87,13 +121,13 @@ export default function IntroLoader() {
       v.removeEventListener("timeupdate", onTime);
       v.removeEventListener("playing", onPlaying);
     };
-  }, [show]);
+  }, [show, run]);
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          key="intro"
+          key={`intro-${run}`}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black px-3"
           exit={{ opacity: 0, scale: 1.04 }}
           transition={{ duration: 0.7, ease: "easeInOut" }}

@@ -187,28 +187,6 @@ export const FAQS = [
   },
 ];
 
-export const TESTIMONIAL_PLACEHOLDERS = [
-  {
-    role: "Wedding Client",
-    text: "Placeholder — a verified review from a wedding couple will appear here once provided.",
-  },
-  {
-    role: "Birthday-Party Client",
-    text: "Placeholder — a verified review from a birthday-party host will appear here once provided.",
-  },
-  {
-    role: "Event Organizer",
-    text: "Placeholder — a verified review from an event organizer will appear here once provided.",
-  },
-  {
-    role: "Nightclub Guest",
-    text: "Placeholder — a verified review from a nightclub guest will appear here once provided.",
-  },
-  {
-    role: "Graduation-Party Host",
-    text: "Placeholder — a verified review from a graduation-party host will appear here once provided.",
-  },
-];
 
 /** Approved photos supplied by DJ Jimmy Tabz (public/images/photos). */
 export type Photo = { base: string; widths: number[]; w: number; h: number; alt: string };

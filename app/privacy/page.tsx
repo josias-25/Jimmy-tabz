@@ -29,7 +29,9 @@ export default function PrivacyPage() {
             <p>
               When you submit a booking request, we collect the information you provide — such as your name, email
               address, phone number, and event details. This information is used solely to respond to your inquiry and
-              plan your event.
+              plan your event. When you leave a review, we receive your name, rating, review and, if you give it, your
+              email address. Your email is never shown, and a review only appears on this website if you tick the box
+              allowing it — then with your first name only.
             </p>
           </section>
         </RevealItem>

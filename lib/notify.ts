@@ -108,7 +108,9 @@ function bookingHtml(b: BookingRequest) {
 </div></body></html>`;
 }
 
-async function sendEmail(b: BookingRequest): Promise<{ ok: boolean; reason?: string }> {
+type Email = { subject: string; text: string; html: string; replyTo?: string };
+
+async function deliver(mail: Email): Promise<{ ok: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.BOOKING_EMAIL;
   if (!apiKey || !to) return { ok: false, reason: "email-not-configured" };
@@ -120,10 +122,10 @@ async function sendEmail(b: BookingRequest): Promise<{ ok: boolean; reason?: str
       body: JSON.stringify({
         from: process.env.BOOKING_FROM || DEFAULT_FROM,
         to: to.split(",").map((s) => s.trim()).filter(Boolean),
-        reply_to: b.email,
-        subject: `New booking: ${b.eventType} on ${prettyDate(b.date)} — ${b.name}`,
-        text: bookingText(b),
-        html: bookingHtml(b),
+        ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+        subject: mail.subject,
+        text: mail.text,
+        html: mail.html,
       }),
     });
     if (!res.ok) return { ok: false, reason: `resend ${res.status}: ${(await res.text()).slice(0, 300)}` };
@@ -132,6 +134,14 @@ async function sendEmail(b: BookingRequest): Promise<{ ok: boolean; reason?: str
     return { ok: false, reason: `resend unreachable: ${String(err)}` };
   }
 }
+
+const sendEmail = (b: BookingRequest) =>
+  deliver({
+    replyTo: b.email,
+    subject: `New booking: ${b.eventType} on ${prettyDate(b.date)} — ${b.name}`,
+    text: bookingText(b),
+    html: bookingHtml(b),
+  });
 
 async function sendPush(b: BookingRequest): Promise<boolean> {
   const topic = process.env.NTFY_TOPIC;
@@ -163,4 +173,66 @@ export async function notifyBooking(b: BookingRequest): Promise<NotifyResult> {
   const email = await sendEmail(b);
   if (!email.ok) return { emailed: false, pushed: false, reason: email.reason };
   return { emailed: true, pushed: await sendPush(b) };
+}
+
+/* ---------- reviews ---------- */
+
+export type Review = {
+  name: string;
+  email?: string;
+  eventType?: string;
+  eventDate?: string; // "2026-06" (month) or empty
+  rating: number; // 1–5
+  review: string;
+  publish: boolean; // OK to show first name + review on the website
+};
+
+const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
+
+function prettyMonth(ym?: string) {
+  if (!ym) return "—";
+  if (!/^\d{4}-\d{2}$/.test(ym)) return ym;
+  const d = new Date(`${ym}-15T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? ym : d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+export function reviewText(r: Review) {
+  return [
+    "New review — DJ Jimmy Tabz website",
+    "",
+    `Rating: ${stars(r.rating)} (${r.rating}/5)`,
+    `Name: ${r.name}`,
+    `Email: ${r.email || "—"}`,
+    `Event: ${r.eventType || "—"} · ${prettyMonth(r.eventDate)}`,
+    `OK to show on the website: ${r.publish ? "Yes (first name and review)" : "No — keep private"}`,
+    "",
+    r.review,
+    "",
+    "Reviews are not published automatically. To feature it, add it to the site.",
+  ].join("\n");
+}
+
+function reviewHtml(r: Review) {
+  return `<!doctype html><html><body style="margin:0;background:#f4f4f5;padding:24px 12px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:24px">
+<p style="margin:0 0 4px;color:#e8402f;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">New review</p>
+<p style="margin:0 0 14px;font-size:26px;letter-spacing:2px;color:#f5a623">${stars(r.rating)}</p>
+<blockquote style="margin:0 0 18px;padding:0 0 0 14px;border-left:3px solid #f1d9c0;font-size:16px;line-height:1.55;color:#111;white-space:pre-wrap">${esc(r.review)}</blockquote>
+<p style="margin:0;color:#111;font-size:15px;font-weight:600">${esc(r.name)}</p>
+<p style="margin:2px 0 0;color:#777;font-size:14px">${esc(r.eventType || "Event")} · ${esc(prettyMonth(r.eventDate))}${r.email ? ` · ${esc(r.email)}` : ""}</p>
+<p style="margin:18px 0 0;padding:10px 12px;border-radius:8px;background:${r.publish ? "#ecfdf3;color:#067647" : "#f4f4f5;color:#555"};font-size:13px">
+${r.publish ? "They are happy for their first name and review to appear on the website." : "They asked to keep this review private."}</p>
+<p style="margin:14px 0 0;color:#999;font-size:12px">Reviews are not published automatically.${r.email ? " Hitting Reply answers the reviewer." : ""}</p>
+</div></body></html>`;
+}
+
+/** Email the review to Jimmy. Nothing is published on the site automatically. */
+export async function notifyReview(r: Review): Promise<{ emailed: boolean; reason?: string }> {
+  const res = await deliver({
+    replyTo: r.email || undefined,
+    subject: `New review ${stars(r.rating)} — ${r.name}${r.eventType ? ` (${r.eventType})` : ""}`,
+    text: reviewText(r),
+    html: reviewHtml(r),
+  });
+  return { emailed: res.ok, reason: res.reason };
 }

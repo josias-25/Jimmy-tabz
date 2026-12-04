@@ -15,7 +15,7 @@ Premium, fully responsive portfolio and booking site for **DJ Jimmy Tabz** (Jimm
 | Page | Address | What's on it |
 | --- | --- | --- |
 | Home | `/` | Vortex hero, genre ticker, **Explore** cards linking every page, the scroll-driven "Your Event. Your Crowd. Your Moment." sequence, booking banner |
-| About | `/about` | Jimmy's story with his photos, strengths, testimonial placeholders |
+| About | `/about` | Jimmy's story with his photos, strengths, and a **Leave a review** form (`/api/review`) |
 | Services | `/services` | Services as a 3D record cover flow (drag, arrow keys or chips; the front record flips to what's included) |
 | Music | `/music` | Genre selector that re-lights the section per genre, genre ticker |
 | Gallery | `/gallery` | Photo strip with a keyboard-navigable full-screen view |
@@ -72,7 +72,7 @@ The playback logic is in `lib/sound.ts`. To use a different track, replace the f
 ## Content To Replace Before Launch
 
 - **Photos / video**: About and the first three Gallery cards use approved photos (`public/images/photos`). The other Gallery cards are placeholders. Add only media supplied or approved by DJ Jimmy Tabz (`@dj_jimmy_tabz`) — do not scrape Instagram.
-- **Testimonials**: placeholder cards are clearly labeled; swap in verified client reviews.
+- **Reviews**: clients leave reviews through the form on the About page. Each one is emailed to Jimmy (same settings as bookings) with whether they agreed to be shown; nothing is published automatically. Featuring approved reviews on the site is a small follow-up once there are some.
 - **Domain**: update `SITE.url` in `lib/site.ts` to the production domain.
 - **Music previews**: embed only licensed mixes or authorized SoundCloud embeds.
 
