@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import RouteSketch from "./RouteSketch";
+import DrawnRouteMap from "./map/DrawnRouteMap";
 
 /**
  * Google Map of the Portland, ME → Boston, MA route (cities only — no
@@ -11,7 +11,8 @@ import RouteSketch from "./RouteSketch";
  *
  * Some pages and browsers refuse to load Google inside a site (a content
  * security policy, a privacy blocker). Rather than leave a broken box, the
- * map then falls back to the drawn route with a button to open Google Maps.
+ * map then falls back to a Google-Maps-style drawing of the same route
+ * (components/map/DrawnRouteMap.tsx) with a link to open it in Google Maps.
  */
 const MAP_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
 const MAP_SRC = MAP_KEY
@@ -43,21 +44,7 @@ export default function RouteMap() {
       document.removeEventListener("securitypolicyviolation", onViolation);
   }, []);
 
-  if (blocked) {
-    return (
-      <div className="relative grid aspect-[4/3.4] w-full place-items-center bg-[#0b0b0d] p-6">
-        <RouteSketch className="h-full max-h-full w-auto" />
-        <a
-          href={MAP_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary btn-sm absolute bottom-5 left-1/2 -translate-x-1/2"
-        >
-          View the route on Google Maps ↗
-        </a>
-      </div>
-    );
-  }
+  if (blocked) return <DrawnRouteMap link={MAP_LINK} />;
 
   return (
     <div className="relative aspect-[4/3.4] w-full bg-[#e9e6df]">
