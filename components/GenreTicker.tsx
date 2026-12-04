@@ -18,7 +18,7 @@ export default function GenreTicker() {
           >
             {g.name}
           </span>
-          <span className="text-lg text-[#ff7a4c] sm:text-2xl">✦</span>
+          <span className="h-7 w-px bg-white/15 sm:h-10" />
         </span>
       ))}
     </div>
