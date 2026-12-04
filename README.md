@@ -27,7 +27,7 @@ The header, footer, floating booking buttons, intro and sound live in the root l
 
 ## Features
 
-- Gold logo intro with a commercial sting. It plays once per visit, only when the visit starts on the homepage, and always has **Skip intro**; it is off for reduced-motion visitors
+- Gold logo intro, scored with the site's track (its drop hits as the logo locks in). It plays once per visit, only when the visit starts on the homepage, and always has **Skip intro**; it is off for reduced-motion visitors
 - Hero: a live canvas vortex ring that follows the pointer, pauses off-screen, drops to a lighter version on slow devices, and shows one still frame for reduced motion
 - Original Amapiano background music (see below) with a navbar on/off button
 - Booking form with honeypot spam protection, rate limiting, zod validation and email to Jimmy (see below)
@@ -57,22 +57,17 @@ Every booking request is emailed to Jimmy through [Resend](https://resend.com) (
 
 If the email can't be sent on the live site (missing settings, or Resend refuses), the customer sees an error with the phone number. They never see "sent" for a request Jimmy won't get. In development without settings, requests are printed to the terminal.
 
-## Music & Intro Sound
+## Music
 
-- `public/audio/amapiano-loop.mp3`: an original 16-bar Amapiano instrumental (112 BPM, F minor). It loops without a gap.
-- `public/audio/intro-sting.mp3`: a 9-second logo sting timed to the intro video.
+`public/audio/log-drum-drop.mp3` is "Log-Drum Drop", supplied for the site (made with Suno). It is the soundtrack for the intro and the whole site. The web copy has the trailing silence trimmed, the cover image removed, and is encoded at 128 kbps.
 
-Both are rendered from code by `scripts/synth-audio.mjs`, with no samples, so there is nothing to license. To re-render them, run `node scripts/synth-audio.mjs`, which needs ffmpeg.
+Browsers allow no sound until the visitor taps, clicks or presses a key, so:
+- During the intro, the track starts just before its drop, where the browser allows it. The drop (88.08 s into the file) lands as the gold logo locks in (2.92 s into the video). Otherwise the intro shows **Tap for sound**, which joins the track at the matching point.
+- When the intro ends, the same playback carries on and eases down to background level. Skipping the intro without sound starts the music at the drop.
+- With no intro (another page, a return visit, reduced motion), the track starts from the top, fading in, on the first tap or click.
+- The track loops for as long as the visitor stays. The navbar button pauses and resumes it, and the site remembers the choice. It pauses while the tab is hidden.
 
-Browsers allow no sound until the visitor taps, clicks or presses a key, so the audio works like this:
-- The sting plays with the intro where the browser allows it. Otherwise the intro shows **Tap for sound**.
-- The music fades in at background level on the visitor's first tap or click, or straight after the sting.
-- The navbar button pauses and resumes the music, and the site remembers the choice.
-- The music pauses while the tab is hidden.
-
-The playback logic is in `lib/sound.ts`.
-
-To use one of Jimmy's own tracks instead, export it as MP3 and replace `amapiano-loop.mp3`. Then set `AUDIO.loopPad` to `0`, and set `AUDIO.loopLength` to the track's length in seconds.
+The playback logic is in `lib/sound.ts`. To use a different track, replace the file and update `AUDIO` there: `drop` is where the track's big moment is, which is lined up with the logo.
 
 ## Content To Replace Before Launch
 

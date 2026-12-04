@@ -1,33 +1,34 @@
 "use client";
 
 /**
- * Site audio: the intro sting and the Amapiano background loop.
+ * Site audio: "Log-Drum Drop", one track for the intro and the whole site.
  *
  * Browsers only let a page make sound after the visitor has tapped, clicked
  * or pressed a key. So:
- *   - during the intro, the sting plays straight away where the browser
- *     allows it; otherwise the intro offers "Tap for sound";
- *   - the music starts on the visitor's first tap/click/key press anywhere
- *     (or straight after the sting), fading in at background level;
+ *   - during the intro, the track starts just before its drop where the
+ *     browser allows sound, timed so the drop hits as the logo locks in;
+ *     otherwise the intro offers "Tap for sound";
+ *   - when the intro ends the same playback carries on, easing down to
+ *     background level, and loops for as long as the visitor stays;
+ *   - with no intro (another page, a return visit, reduced motion), the track
+ *     starts from the top, faded in, on the first tap/click/key press;
  *   - the navbar button stops and restarts it, and the choice is remembered;
  *   - the music pauses while the tab is hidden.
- *
- * Both files are original renders from scripts/synth-audio.mjs.
  */
 
 import { useSyncExternalStore } from "react";
 
 export const AUDIO = {
-  loop: "/audio/amapiano-loop.mp3",
-  sting: "/audio/intro-sting.mp3",
-  /** The loop file carries 0.25 s of wrap-around padding on each side. */
-  loopPad: 0.25,
-  loopLength: 1512000 / 44100, // 16 bars at 112 BPM
-  /** The sting's last swell lands on the music's first downbeat here. */
-  stingHandoff: 9,
+  track: "/audio/log-drum-drop.mp3",
+  /** Where the track's drop lands (seconds into the file). */
+  drop: 88.08,
+  /** When, in the intro video, the gold logo locks into place. */
+  logoLock: 2.92,
 };
+/** Track position at the intro video's first frame. */
+const INTRO_START = AUDIO.drop - AUDIO.logoLock;
 
-const LEVEL = { music: 0.3, sting: 0.5 };
+const LEVEL = { intro: 0.5, music: 0.3 };
 const PREF_KEY = "jt-sound";
 
 type State = { enabled: boolean; playing: boolean; blocked: boolean };
@@ -41,10 +42,10 @@ const emit = (patch: Partial<State>) => {
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-const buffers = new Map<string, Promise<AudioBuffer>>();
+let trackBuffer: Promise<AudioBuffer> | null = null;
 let music: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-let sting: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-let musicTimer: ReturnType<typeof setTimeout> | null = null;
+let starting = false;
+let introLevel = false; // playing at intro level, to be eased down when the intro ends
 let introClock: (() => number) | null = null;
 let installed = false;
 
@@ -71,102 +72,87 @@ function context() {
   return ctx;
 }
 
-function load(url: string) {
+/** Fetch and decode the track once (decoding works before sound is allowed). */
+function loadTrack() {
   const c = context();
   if (!c) return Promise.reject(new Error("no audio"));
-  let p = buffers.get(url);
-  if (!p) {
-    p = fetch(url)
+  if (!trackBuffer) {
+    trackBuffer = fetch(AUDIO.track)
       .then((r) => r.arrayBuffer())
       .then((data) => c.decodeAudioData(data));
-    p.catch(() => buffers.delete(url));
-    buffers.set(url, p);
+    trackBuffer.catch(() => (trackBuffer = null));
   }
-  return p;
+  return trackBuffer;
 }
 
 const running = () => ctx?.state === "running";
 
-function fadeOut(node: { src: AudioBufferSourceNode; gain: GainNode } | null, seconds: number) {
-  if (!node || !ctx) return;
+function rampTo(level: number, seconds: number) {
+  if (!music || !ctx) return;
+  const g = music.gain.gain;
   const t = ctx.currentTime;
-  node.gain.gain.cancelScheduledValues(t);
-  node.gain.gain.setValueAtTime(node.gain.gain.value, t);
-  node.gain.gain.linearRampToValueAtTime(0, t + seconds);
-  try {
-    node.src.stop(t + seconds + 0.05);
-  } catch {}
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(level, t + seconds);
 }
 
-/** Start the loop at `when` (context time), fading in over `fade` seconds. */
-async function startMusic(fade = 1.6, when?: number) {
-  if (!state.enabled || music) return;
+/**
+ * Start the track. `offset` may be a function so it is read at the moment
+ * playback begins (the file may still have been loading).
+ */
+async function startTrack(opts: { offset: number | (() => number); level: number; fade: number }) {
+  if (!state.enabled || music || starting) return;
   const c = context();
   if (!c || !master) return;
+  starting = true;
   let buffer: AudioBuffer;
   try {
-    buffer = await load(AUDIO.loop);
+    buffer = await loadTrack();
   } catch {
+    starting = false;
     return;
   }
+  starting = false;
   if (!state.enabled || music) return;
   const src = c.createBufferSource();
   src.buffer = buffer;
-  src.loop = true;
-  // Any start inside the padding loops seamlessly, whatever the decoder trimmed.
-  src.loopStart = AUDIO.loopPad;
-  src.loopEnd = AUDIO.loopPad + AUDIO.loopLength;
+  src.loop = true; // the whole track, back to the top when it ends
   const gain = c.createGain();
-  const at = Math.max(c.currentTime, when ?? 0);
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(LEVEL.music, at + fade);
+  const t = c.currentTime;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(opts.level, t + opts.fade);
   src.connect(gain).connect(master);
-  src.start(at, AUDIO.loopPad);
+  const offset = typeof opts.offset === "function" ? opts.offset() : opts.offset;
+  src.start(t, ((offset % buffer.duration) + buffer.duration) % buffer.duration);
   music = { src, gain };
   emit({ playing: true, blocked: false });
+  // the intro finished while the file was still loading: go straight to background level
+  if (introLevel && !introClock) {
+    introLevel = false;
+    rampTo(LEVEL.music, 1.5);
+  }
 }
 
-/** Play the sting from `offset` seconds (to match the intro video), then hand over to the music. */
-async function playIntro(offset: number) {
-  if (!state.enabled || sting || music) return;
-  const c = context();
-  if (!c || !master) return;
-  let buffer: AudioBuffer;
-  try {
-    buffer = await load(AUDIO.sting);
-  } catch {
-    return startMusic();
-  }
-  if (!state.enabled || sting || music) return;
-  // Loading took time: catch up with the video's clock.
-  const at = Math.min(Math.max(0, introClock ? introClock() : offset), AUDIO.stingHandoff - 0.5);
-  const src = c.createBufferSource();
-  src.buffer = buffer;
-  const gain = c.createGain();
-  gain.gain.value = LEVEL.sting;
-  src.connect(gain).connect(master);
-  src.start(c.currentTime, at);
-  src.onended = () => {
-    if (sting?.src === src) sting = null;
-  };
-  sting = { src, gain };
-  emit({ playing: true, blocked: false });
-  load(AUDIO.loop).catch(() => {});
-  const handoff = c.currentTime + (AUDIO.stingHandoff - at);
-  // Schedule the loop's first downbeat exactly where the sting's swell lands.
-  musicTimer = setTimeout(() => {
-    musicTimer = null;
-    startMusic(0.05, handoff);
-  }, Math.max(0, (AUDIO.stingHandoff - at - 1.5) * 1000));
+/** Intro: start just before the drop, following the video's clock. */
+function playIntro() {
+  if (!introClock) return startTrack({ offset: 0, level: LEVEL.music, fade: 1.6 });
+  introLevel = true;
+  return startTrack({
+    offset: () => INTRO_START + Math.max(0, introClock ? introClock() : 0),
+    level: LEVEL.intro,
+    fade: 0.12,
+  });
 }
 
 function stopAll(fade = 0.5) {
-  if (musicTimer) clearTimeout(musicTimer);
-  musicTimer = null;
-  fadeOut(music, fade);
-  fadeOut(sting, fade);
+  if (music && ctx) {
+    rampTo(0, fade);
+    try {
+      music.src.stop(ctx.currentTime + fade + 0.05);
+    } catch {}
+  }
   music = null;
-  sting = null;
+  introLevel = false;
   emit({ playing: false });
 }
 
@@ -180,8 +166,7 @@ function onGesture(e: Event) {
   c.resume().then(() => {
     if (!running()) return;
     removeGestureListeners();
-    if (introClock) playIntro(introClock());
-    else startMusic();
+    playIntro();
   });
 }
 
@@ -204,8 +189,8 @@ function install() {
 
 export const sound = {
   /**
-   * The intro calls this when its video starts. Plays the sting if the browser
-   * already allows sound; returns false when it is waiting for a tap.
+   * The intro calls this when its video starts. Plays the track with it if
+   * the browser already allows sound; returns false when it is waiting for a tap.
    */
   async beginIntro(clock: () => number) {
     install();
@@ -213,13 +198,14 @@ export const sound = {
     if (!state.enabled) return true;
     const c = context();
     if (!c) return true;
+    loadTrack().catch(() => {}); // start downloading now, so the drop isn't late
     // Already allowed (e.g. the visitor has used the site before)? Without
     // permission resume() never settles, so only wait briefly for it.
     if (c.state !== "running") {
       await Promise.race([c.resume().catch(() => {}), new Promise((r) => setTimeout(r, 200))]);
     }
     if (running()) {
-      playIntro(clock());
+      playIntro();
       return true;
     }
     emit({ blocked: true });
@@ -236,32 +222,30 @@ export const sound = {
     if (!c) return;
     c.resume().then(() => {
       removeGestureListeners();
-      playIntro(introClock ? introClock() : 0);
+      playIntro();
     });
   },
-  /** The intro has finished (or was skipped): go straight to the music. */
+  /** The intro has finished (or was skipped): ease the music down to background level. */
   endIntro(skipped: boolean) {
     introClock = null;
     emit({ blocked: false });
-    if (!state.enabled || !ctx || !running()) return;
-    if (skipped && sting) {
-      if (musicTimer) clearTimeout(musicTimer);
-      musicTimer = null;
-      fadeOut(sting, 0.35);
-      sting = null;
-      startMusic(1);
+    if (introLevel) {
+      introLevel = false;
+      rampTo(LEVEL.music, skipped ? 0.8 : 2.5);
     }
   },
   /** Skip button: also counts as the visitor's first gesture. */
   skipIntro() {
     install();
+    const wasIntro = introClock !== null;
     introClock = null;
     const c = context();
     if (!c || !state.enabled) return sound.endIntro(true);
     c.resume().then(() => {
       removeGestureListeners();
       sound.endIntro(true);
-      if (!sting) startMusic(1);
+      // no music yet: skipping is the gesture that starts it — from the drop
+      if (!music) startTrack({ offset: wasIntro ? AUDIO.drop : 0, level: LEVEL.music, fade: 0.6 });
     });
   },
   /** Navbar button. */
@@ -279,7 +263,7 @@ export const sound = {
     if (!c) return;
     c.resume().then(() => {
       removeGestureListeners();
-      startMusic(1.2);
+      startTrack({ offset: 0, level: LEVEL.music, fade: 1.2 });
     });
   },
   install,

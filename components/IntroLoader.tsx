@@ -12,7 +12,8 @@ import BrandVideo, { BRAND_VIDEO } from "./BrandVideo";
  * Opening sequence: DJ Jimmy Tabz's branded gold logo animation plays
  * full-screen, then hands off to the hero. The clip fades to black on its
  * own, so the transition is seamless. Always skippable. The commercial
- * sting (lib/sound.ts) plays with it where the browser allows sound;
+ * music (lib/sound.ts) starts with it where the browser allows sound, its drop
+ * timed to the logo locking in;
  * otherwise a "Tap for sound" chip offers it.
  */
 /** Close to the clip's own 848 px; shrinks to fit narrow or short screens. */
@@ -72,7 +73,7 @@ export default function IntroLoader() {
     // While the overlay fades out the video is still mounted: leave it be.
     if (!v || !show) return;
     const onTime = () => setProgress(Math.min(1, v.currentTime / BRAND_VIDEO.duration));
-    // The sting follows the video's own clock.
+    // The music follows the video's own clock.
     let begun = false;
     const onPlaying = () => {
       if (begun) return;
